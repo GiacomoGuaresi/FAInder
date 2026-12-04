@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
-import { type ComponentProps, useCallback } from 'react';
+import { useRouter } from 'expo-router';
+import { type ComponentProps, useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
-import { AppText, Card, EmptyState, Label, Screen, Skeleton, Title } from '@/components/ui';
+import { AppText, Card, EmptyState, Label, Screen, SearchPill, Skeleton, Title } from '@/components/ui';
 import { colors, spacing, statusColors } from '@/constants/theme';
 import { usePlaceSheet } from '@/contexts/PlaceSheetContext';
 import { usePlaces } from '@/contexts/PlacesContext';
 import { formatVisitDate } from '@/lib/dates';
+import { searchPlaces } from '@/lib/search';
 import { ListKind } from '@/lib/places';
 import { decodeHtmlEntities, truncateText } from '@/lib/text';
 import { FaiPoint } from '@/lib/types';
@@ -62,8 +64,15 @@ const STATUS_COLOR: Record<ListKind, string> = {
 export function PlaceList({ kind }: { kind: ListKind }) {
   const { listFor, hydrating, user } = usePlaces();
   const { openPlace } = usePlaceSheet();
+  const router = useRouter();
   const meta = LIST_META[kind];
   const items = listFor(kind);
+  const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
+  const filtered = useMemo(
+    () => (deferredQuery.trim() ? searchPlaces(items, deferredQuery, items.length) : items),
+    [items, deferredQuery]
+  );
 
   const renderItem = useCallback(
     ({ item }: { item: FaiPoint }) => {
@@ -108,7 +117,12 @@ export function PlaceList({ kind }: { kind: ListKind }) {
   if (items.length === 0) {
     return (
       <Screen>
-        <EmptyState icon={meta.emptyIcon} title={meta.emptyTitle} subtitle={meta.emptySubtitle} />
+        <EmptyState
+          icon={meta.emptyIcon}
+          title={meta.emptyTitle}
+          subtitle={meta.emptySubtitle}
+          action={{ label: 'Vai alla mappa', icon: 'map-outline', onPress: () => router.navigate('/(tabs)') }}
+        />
       </Screen>
     );
   }
@@ -116,14 +130,30 @@ export function PlaceList({ kind }: { kind: ListKind }) {
   return (
     <Screen>
       <FlatList
-        data={items}
+        data={filtered}
         renderItem={renderItem}
         keyExtractor={item => String(item.id)}
         contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
-          <Label style={styles.count}>
-            {items.length} {items.length === 1 ? 'luogo' : 'luoghi'}
-          </Label>
+          <View style={styles.header}>
+            <SearchPill
+              placeholder="Filtra per nome"
+              value={query}
+              onChangeText={setQuery}
+              onClear={() => setQuery('')}
+              accessibilityLabel="Filtra i luoghi per nome"
+            />
+            <Label style={styles.count}>
+              {filtered.length} {filtered.length === 1 ? 'luogo' : 'luoghi'}
+              {deferredQuery.trim() ? ` su ${items.length}` : ''}
+            </Label>
+          </View>
+        }
+        ListEmptyComponent={
+          <AppText color={colors.muted} style={styles.noMatch}>
+            Nessun luogo corrisponde a «{deferredQuery.trim()}».
+          </AppText>
         }
         initialNumToRender={12}
         windowSize={7}
@@ -137,8 +167,15 @@ const styles = StyleSheet.create({
     padding: spacing.m,
     gap: spacing.m,
   },
+  header: {
+    gap: spacing.m,
+  },
   count: {
     marginBottom: spacing.xs,
+  },
+  noMatch: {
+    textAlign: 'center',
+    paddingVertical: spacing.l,
   },
   card: {
     gap: spacing.s,
