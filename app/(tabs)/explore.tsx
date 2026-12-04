@@ -1,11 +1,9 @@
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as DocumentPicker from 'expo-document-picker';
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const PDF_STORAGE_KEY = 'fai_card_pdf';
 
@@ -79,24 +77,24 @@ export default function TesseraScreen() {
   };
 
   return (
-    <ThemedView style={styles.container} lightColor="white" darkColor="white">
-      <ThemedView style={styles.contentContainer} lightColor="white" darkColor="white">
+    <View style={styles.container}>
+      <View style={styles.contentContainer}>
         {!pdfUri ? (
           <View style={styles.uploadContainer}>
             <Ionicons name="document-attach-outline" size={64} color="#e74f30" style={styles.uploadIcon} />
-            <ThemedText style={styles.uploadText}>
+            <Text style={styles.uploadText}>
               Carica la tua tessera FAI
-            </ThemedText>
-            <ThemedText style={styles.uploadSubtext}>
+            </Text>
+            <Text style={styles.uploadSubtext}>
               Seleziona il file PDF o l'immagine della tua tessera FAI
-            </ThemedText>
+            </Text>
             <TouchableOpacity style={styles.uploadButton} onPress={pickDocument} disabled={loading}>
               {loading ? (
                 <ActivityIndicator color="white" size="small" />
               ) : (
                 <View style={styles.buttonContent}>
                   <Ionicons name="cloud-upload" size={20} color="white" />
-                  <ThemedText style={styles.buttonText}>Carica PDF/Immagine</ThemedText>
+                  <Text style={styles.buttonText}>Carica PDF/Immagine</Text>
                 </View>
               )}
             </TouchableOpacity>
@@ -104,10 +102,10 @@ export default function TesseraScreen() {
         ) : (
           <View style={styles.pdfContainer}>
             <View style={styles.pdfHeader}>
-              <ThemedText style={[styles.pdfTitle, { color: 'black' }]}>La tua Tessera FAI</ThemedText>
+              <Text style={[styles.pdfTitle, { color: 'black' }]}>La tua Tessera FAI</Text>
               <TouchableOpacity style={styles.removeButton} onPress={removePdf}>
                 <Ionicons name="trash" size={16} color="#e74f30" />
-                <ThemedText style={styles.removeButtonText}>Rimuovi</ThemedText>
+                <Text style={styles.removeButtonText}>Rimuovi</Text>
               </TouchableOpacity>
             </View>
             <View style={styles.pdfPreview}>
@@ -124,21 +122,21 @@ export default function TesseraScreen() {
               ) : (
                 <>
                   <Ionicons name="document" size={64} color="#e74f30" style={styles.pdfIcon} />
-                  <ThemedText style={styles.pdfInfo}>
+                  <Text style={styles.pdfInfo}>
                     PDF caricato correttamente
-                  </ThemedText>
+                  </Text>
                 </>
               )}
               <TouchableOpacity style={styles.openButton} onPress={openPdf}>
                 <View style={styles.buttonContent}>
                   <Ionicons name="eye" size={20} color="white" />
-                  <ThemedText style={styles.buttonText}>Visualizza {mimeType?.startsWith('image/') ? 'Immagine' : 'PDF'}</ThemedText>
+                  <Text style={styles.buttonText}>Visualizza {mimeType?.startsWith('image/') ? 'Immagine' : 'PDF'}</Text>
                 </View>
               </TouchableOpacity>
             </View>
           </View>
         )}
-      </ThemedView>
+      </View>
       
       {/* Modal per visualizzazione a schermo intero */}
       <Modal
@@ -171,7 +169,7 @@ export default function TesseraScreen() {
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
-    </ThemedView>
+    </View>
   );
 }
 

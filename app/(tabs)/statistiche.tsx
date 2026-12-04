@@ -1,9 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { FAI_DATA_URL, FAVORITES_STORAGE_KEY, NOT_INTERESTED_STORAGE_KEY, VISITED_STORAGE_KEY } from '@/lib/constants';
 import {
   computeCategoryStats,
   computeSeasonStats,
@@ -15,68 +11,16 @@ import {
   topSeason as pickTopSeason,
 } from '@/lib/stats';
 import { filterVisiblePoints } from '@/lib/filters';
-import { FaiPoint, VisitedPlace } from '@/lib/types';
-import { parseVisited } from '@/lib/visited';
-import { useCategoryContext } from '../../contexts/CategoryContext';
+import { useCategoryContext } from '@/contexts/CategoryContext';
+import { usePlaces } from '@/contexts/PlacesContext';
 
 
 
 export default function StatisticheScreen() {
-  const [loading, setLoading] = useState(true);
-  const [faiPoints, setFaiPoints] = useState<FaiPoint[]>([]);
-  const [visitedPlaces, setVisitedPlaces] = useState<VisitedPlace[]>([]);
-  const [favoritesIds, setFavoritesIds] = useState<Set<number>>(new Set());
-  const [notInterestedIds, setNotInterestedIds] = useState<Set<number>>(new Set());
+  const { places: faiPoints, hydrating: loading, visitedPlaces, user } = usePlaces();
+  const favoritesIds = user.favorites;
+  const notInterestedIds = user.notInterested;
   const { hiddenCategories } = useCategoryContext();
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const response = await fetch(FAI_DATA_URL);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data: FaiPoint[] = await response.json();
-        setFaiPoints(data);
-      } catch (error) {
-        console.error('Error fetching FAI points:', error);
-        try {
-          const localData = require('../../data/beni-fai.json');
-          setFaiPoints(localData);
-        } catch (localError) {
-          console.error('Error loading local data:', localError);
-        }
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      (async () => {
-        try {
-          const [visitedStored, favoritesStored, notInterestedStored] = await Promise.all([
-            AsyncStorage.getItem(VISITED_STORAGE_KEY),
-            AsyncStorage.getItem(FAVORITES_STORAGE_KEY),
-            AsyncStorage.getItem(NOT_INTERESTED_STORAGE_KEY)
-          ]);
-
-          setVisitedPlaces(parseVisited(visitedStored));
-
-          if (favoritesStored) {
-            setFavoritesIds(new Set(JSON.parse(favoritesStored)));
-          }
-
-          if (notInterestedStored) {
-            setNotInterestedIds(new Set(JSON.parse(notInterestedStored)));
-          }
-        } catch (error) {
-          console.error('Error loading stored data:', error);
-        }
-      })();
-    }, [])
-  );
 
   // Filtra i luoghi escludendo quelli delle categorie nascoste
   const now = new Date();

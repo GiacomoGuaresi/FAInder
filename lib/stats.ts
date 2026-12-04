@@ -1,5 +1,5 @@
 import { isHiddenByCategory } from './filters';
-import { FaiPoint, VisitedPlace } from './types';
+import { CategoryId, FaiPoint, VisitedPlace } from './types';
 
 export interface CategoryStat {
   visited: number;
@@ -27,7 +27,7 @@ export const visitYear = (place: VisitedPlace, now: Date): number =>
 export const filterVisibleVisits = (
   visits: VisitedPlace[],
   points: FaiPoint[],
-  hidden: Set<number>
+  hidden: Set<CategoryId>
 ): VisitedPlace[] => {
   const byId = new Map(points.map(point => [point.id, point]));
   return visits.filter(visit => {
@@ -39,7 +39,7 @@ export const filterVisibleVisits = (
 export const filterVisibleIds = (
   ids: Set<number>,
   points: FaiPoint[],
-  hidden: Set<number>
+  hidden: Set<CategoryId>
 ): Set<number> => {
   const byId = new Map(points.map(point => [point.id, point]));
   return new Set(

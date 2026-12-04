@@ -1,53 +1,111 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * Token di design dell'app. La fonte di verità è docs/DESIGN.md: due colori di
+ * brand (arancio per le azioni, verde solo come superficie), serif per i titoli,
+ * sans in maiuscolo per etichette e pulsanti, raggi piccoli, quasi nessuna ombra.
  */
+import type { TextStyle } from 'react-native';
 
-import { Platform } from 'react-native';
+export const colors = {
+  orange: '#E74F30',
+  orangeSoft: '#E96145',
+  green: '#054238',
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+  black: '#111111',
+  ink: '#222222',
+  ink2: '#444444',
+  muted: '#808080',
+  mutedDark: '#CCCCCC',
+  line: '#C4C4C4',
+  lineSoft: '#ECECEC',
+  grey200: '#E6E6E6',
+  grey100: '#F2F2F2',
+  page: '#FAFBFF',
+  white: '#FFFFFF',
 
-export const Colors = {
-  light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
-  },
-  dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
-  },
-};
+  overlay: 'rgba(0,0,0,0.45)',
+  overlayLight: 'rgba(0,0,0,0.25)',
+  whiteLine: 'rgba(255,255,255,0.25)',
+} as const;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
+/** Colori degli stati di un luogo: coerenti con i due colori di brand. */
+export const statusColors = {
+  none: colors.orange,
+  visited: colors.green,
+  favorite: colors.orange,
+  notInterested: colors.muted,
+} as const;
+
+/** Nomi registrati con useFonts in app/_layout.tsx. */
+export const fonts = {
+  serif: 'EBGaramond_400Regular',
+  serifMedium: 'EBGaramond_500Medium',
+  serifSemiBold: 'EBGaramond_600SemiBold',
+  serifBold: 'EBGaramond_700Bold',
+  serifExtraBold: 'EBGaramond_800ExtraBold',
+  sans: 'LibreFranklin_400Regular',
+  sansMedium: 'LibreFranklin_500Medium',
+  sansExtraBold: 'LibreFranklin_800ExtraBold',
+} as const;
+
+/** Scala tipografica adattata al mobile (il display da 80 px del sito è da desktop). */
+export const typography = {
+  display: { fontFamily: fonts.serifSemiBold, fontSize: 40, lineHeight: 44 },
+  h1: { fontFamily: fonts.serifSemiBold, fontSize: 32, lineHeight: 40 },
+  h2: { fontFamily: fonts.serifSemiBold, fontSize: 24, lineHeight: 32 },
+  h3: { fontFamily: fonts.serifBold, fontSize: 20, lineHeight: 26 },
+  number: { fontFamily: fonts.serifExtraBold, fontSize: 32, lineHeight: 36 },
+  body: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 26 },
+  bodyLong: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 30 },
+  bodyMedium: { fontFamily: fonts.sansMedium, fontSize: 16, lineHeight: 24 },
+  label: { fontFamily: fonts.sansExtraBold, fontSize: 14, lineHeight: 20, textTransform: 'uppercase' },
+  labelSmall: { fontFamily: fonts.sansExtraBold, fontSize: 12, lineHeight: 16, textTransform: 'uppercase' },
+  button: { fontFamily: fonts.sansExtraBold, fontSize: 14, lineHeight: 18, letterSpacing: 0.56, textTransform: 'uppercase' },
+  tab: { fontFamily: fonts.sansMedium, fontSize: 12, lineHeight: 16, textTransform: 'uppercase' },
+  chip: { fontFamily: fonts.sansMedium, fontSize: 12, lineHeight: 16, textTransform: 'uppercase' },
+  caption: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 17 },
+} as const satisfies Record<string, TextStyle>;
+
+export const spacing = {
+  xs: 4,
+  s: 8,
+  m: 16,
+  l: 20,
+  xl: 28,
+  xxl: 32,
+  xxxl: 56,
+} as const;
+
+export const radius = {
+  sm: 4,
+  media: 10,
+  lg: 32,
+  pill: 64,
+} as const;
+
+/** Solo header, pannelli flottanti e bottom sheet: le card non hanno ombra. */
+export const shadows = {
+  header: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
   },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
+  float: {
+    shadowColor: '#0A1633',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 24,
+    elevation: 8,
   },
-  web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
-    mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-  },
-});
+} as const;
+
+export const motion = {
+  fast: 300,
+  panel: 500,
+  /** cubic-bezier(.9, 0, .3, .9) del sito */
+  panelEasing: [0.9, 0, 0.3, 0.9] as const,
+} as const;
+
+/** Altezza minima dei controlli toccabili. */
+export const touchTarget = 44;

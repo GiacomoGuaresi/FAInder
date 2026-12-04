@@ -5,12 +5,12 @@ import {
   filterVisiblePoints,
   isHiddenByCategory,
 } from '@/lib/filters';
-import { FaiPoint } from '@/lib/types';
+import { CategoryId, FaiPoint } from '@/lib/types';
 
 // Nei dati reali la categoria "Bene FAI" ha id null
-const BENE_FAI_ID = null as unknown as number;
+const BENE_FAI_ID = null;
 
-const point = (id: number, categories?: [number, string][]): FaiPoint => ({
+const point = (id: number, categories?: [CategoryId, string][]): FaiPoint => ({
   id,
   title: `Luogo ${id}`,
   lat: 45,

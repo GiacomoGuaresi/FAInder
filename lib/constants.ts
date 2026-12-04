@@ -3,3 +3,14 @@ export const FAI_DATA_URL = 'https://raw.githubusercontent.com/GiacomoGuaresi/FA
 export const VISITED_STORAGE_KEY = 'fai_visited_places';
 export const FAVORITES_STORAGE_KEY = 'fai_favorites_places';
 export const NOT_INTERESTED_STORAGE_KEY = 'fai_not_interested_places';
+export const CARD_STORAGE_KEY = 'fai_card_pdf';
+
+export const FAI_WEBSITE_URL = 'https://www.fondoambiente.it/';
+export const GITHUB_URL = 'https://github.com/GiacomoGuaresi/FAInder';
+export const ISSUES_URL = 'https://github.com/GiacomoGuaresi/FAInder/issues';
+
+/** Stile vettoriale OpenFreeMap (nessuna chiave); cambiare host o stile è una riga. */
+export const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+
+/** Centro di default quando la posizione non è disponibile (Milano). */
+export const DEFAULT_CENTER = { lat: 45.4642, lng: 9.19 };

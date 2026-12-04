@@ -1,18 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import { ErrorBoundary } from '@/components/error-boundary';
-import { FAI_DATA_URL, FAVORITES_STORAGE_KEY, NOT_INTERESTED_STORAGE_KEY, VISITED_STORAGE_KEY } from '@/lib/constants';
-import { extractCategories, filterBySelectedCategories } from '@/lib/filters';
+import { Button, Chip, IconButton, SearchPill } from '@/components/ui';
+import { colors, radius, spacing, statusColors, typography } from '@/constants/theme';
+import { useCategoryContext } from '@/contexts/CategoryContext';
+import { usePlaces } from '@/contexts/PlacesContext';
+import { DEFAULT_CENTER } from '@/lib/constants';
+import { filterBySelectedCategories } from '@/lib/filters';
 import { decodeHtmlEntities, truncateText } from '@/lib/text';
-import { FaiPoint } from '@/lib/types';
-import { parseVisited, serializeVisited } from '@/lib/visited';
-import { useCategoryContext } from '../../contexts/CategoryContext';
+import { FaiPoint, PlaceStatus } from '@/lib/types';
 
 interface SearchResult {
   display_name: string;
@@ -20,564 +21,200 @@ interface SearchResult {
   lon: string;
 }
 
-
-const generateMapHTML = (faiPoints: FaiPoint[], visitedIds: Set<number>, favoritesIds: Set<number>, notInterestedIds: Set<number>, userLocation?: Location.LocationObject) => {
-  const userLat = userLocation?.coords.latitude ?? 45.4642;
-  const userLng = userLocation?.coords.longitude ?? 9.19;
-  
-  return `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-      <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-      <style>
-        html, body, #map {
-          height: 100%;
-          width: 100%;
-          margin: 0;
-          padding: 0;
-        }
-        .leaflet-control-zoom {
-          display: none !important;
-        }
-        .leaflet-control-attribution {
-          font-size: 10px;
-          background: rgba(255, 255, 255, 0.7);
-        }
-        .location-button {
-          position: absolute;
-          bottom: 20px;
-          right: 16px;
-          z-index: 1000;
-          background: white;
-          border: none;
-          border-radius: 10px;
-          padding: 10px;
-          margin: 0;
-          cursor: pointer;
-          font-size: 18px;
-          width: 30px;
-          height: 30px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-          transition: all 0.2s ease;
-        }
-        .location-button:hover {
-          background: #f8f8f8;
-          transform: scale(1.05);
-        }
-        .location-button:active {
-          transform: scale(0.95);
-        }
-        .location-icon {
-          width: 8px;
-          height: 8px;
-          background-color: #007AFF;
-          border-radius: 50%;
-          border: 2px solid white;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-        }
-      </style>
-    </head>
-    <body>
-      <div id="map"></div>
-      <div class="location-button" onclick="goToUserLocation()">
-        <div class="location-icon"></div>
-      </div>
-      
-      <script>
-        var map = L.map('map', {
-          center: [${userLat}, ${userLng}],
-          zoom: 13,
-          zoomControl: false
-        });
-        var userLocation = [${userLat}, ${userLng}];
-        
-        // Testo senza link: un tocco non deve far navigare la WebView fuori dalla mappa
-        map.attributionControl.setPrefix(false);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '© OpenStreetMap contributors',
-          maxZoom: 19
-        }).addTo(map);
-        
-        // Add user location with custom blue marker
-        var userIcon = L.divIcon({
-          html: '<div style="background-color: #007AFF; width: 8px; height: 8px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>',
-          iconSize: [8, 8],
-          iconAnchor: [4, 4],
-          className: 'user-location-marker'
-        });
-        L.marker(userLocation, {icon: userIcon}).addTo(map).bindPopup('La tua posizione');
-        
-        // Add markers in batches to avoid blocking
-        var markersData = ${JSON.stringify(faiPoints.map(point => ({
-          lat: point.lat,
-          lng: point.lng,
-          title: point.title,
-          id: point.id,
-          isVisited: visitedIds.has(point.id),
-          isFavorite: favoritesIds.has(point.id),
-          isNotInterested: notInterestedIds.has(point.id)
-        })))};
-        
-        var batchSize = 50;
-        var currentIndex = 0;
-        
-        function addBatch() {
-          var endIndex = Math.min(currentIndex + batchSize, markersData.length);
-          
-          for (var i = currentIndex; i < endIndex; i++) {
-            var point = markersData[i];
-            var color, opacity, size;
-            
-            if (point.isVisited) {
-              color = '#4CAF50'; // Verde per visitati
-              opacity = 1;
-              size = 16; // Piccolo per visitati
-            } else if (point.isFavorite) {
-              color = '#FFD700'; // Giallo per preferiti
-              opacity = 1;
-              size = 24;
-            } else if (point.isNotInterested) {
-              color = '#222'; // Grigio scuro per non interessati
-              opacity = 0.4;
-              size = 16; // Piccolo per non interessati
-            } else {
-              color = '#e74f30'; // Rosso per normali
-              opacity = 1;
-              size = 24; // Grande per luoghi da visitare
-            }
-            
-            // Custom FAI marker
-            var faiIcon = L.divIcon({
-              html: '<div style="background-color: ' + color + '; opacity: ' + opacity + '; width: ' + size + 'px; height: ' + size + 'px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid white; box-shadow: 0 3px 6px rgba(0,0,0,0.4);"></div>',
-              iconSize: [size, size],
-              iconAnchor: [size/2, size],
-              className: 'fai-marker'
-            });
-            
-            var marker = L.marker([point.lat, point.lng], {icon: faiIcon})
-              .addTo(map)
-              .bindPopup('<b>' + point.title + '</b><br><a href="#" onclick="onMarkerClick(' + point.id + ', \\'' + point.title + '\\', \\'' + point.url + '\\', ' + point.isVisited + ')">Apri dettagli</a>');
-            
-            // Store point ID for later updates
-            marker._faiPointId = point.id;
-          }
-          
-          currentIndex = endIndex;
-          
-          if (currentIndex < markersData.length) {
-            setTimeout(addBatch, 10);
-          } else {
-            console.log('Added all ' + markersData.length + ' markers');
-          }
-        }
-        
-        function goToUserLocation() {
-          map.setView(userLocation, 15);
-        }
-        
-        function onMarkerClick(pointId, pointTitle, pointUrl, isVisited) {
-          window.ReactNativeWebView.postMessage(JSON.stringify({
-            type: 'markerPress', 
-            data: {
-              id: pointId, 
-              title: pointTitle, 
-              url: pointUrl, 
-              isVisited: isVisited
-            }
-          }));
-        }
-        
-        function updateMarkerColor(pointId, isVisited, isFavorite, isNotInterested) {
-          // Find and update marker color without reloading map
-          var color, opacity, size;
-          
-          if (isVisited) {
-            color = '#4CAF50'; // Verde per visitati
-            opacity = 1;
-            size = 16; // Più piccolo per visitati
-          } else if (isFavorite) {
-            color = '#FFD700'; // Giallo per preferiti
-            opacity = 1;
-            size = 24;
-          } else if (isNotInterested) {
-            color = '#222'; // Grigio scuro per non interessati
-            opacity = 0.4;
-            size = 24;
-          } else {
-            color = '#e74f30'; // Rosso per normali
-            opacity = 1;
-            size = 24;
-          }
-          
-          console.log('Updating marker ' + pointId + ' to color: ' + color);
-        }
-        
-        // Handle messages from React Native
-        document.addEventListener('message', function(event) {
-          try {
-            var data = JSON.parse(event.data);
-            if (data.type === 'setCenter') {
-              map.setView([data.lat, data.lng], data.zoom || 15);
-            } else if (data.type === 'updateMarker') {
-              // Update specific marker without recentering
-              var pointId = data.data.id;
-              var isVisited = data.data.isVisited;
-              var isFavorite = data.data.isFavorite;
-              var isNotInterested = data.data.isNotInterested;
-              
-              var color, opacity, size;
-              
-              if (isVisited) {
-                color = '#4CAF50'; // Verde per visitati
-                opacity = 1;
-                size = 16; // Più piccolo per visitati
-              } else if (isFavorite) {
-                color = '#FFD700'; // Giallo per preferiti
-                opacity = 1;
-                size = 24;
-              } else if (isNotInterested) {
-                color = '#222'; // Grigio scuro per non interessati
-                opacity = 0.4;
-                size = 24;
-              } else {
-                color = '#e74f30'; // Rosso per normali
-                opacity = 1;
-                size = 24;
-              }
-              
-              console.log('Updating marker ' + pointId + ': isVisited=' + isVisited + ', isFavorite=' + isFavorite + ', isNotInterested=' + isNotInterested + ', color=' + color);
-              
-              map.eachLayer(function(layer) {
-                if (layer._latlng && layer._faiPointId === pointId) {
-                  console.log('Found marker layer for point ' + pointId + ', updating icon');
-                  var newIcon = L.divIcon({
-                    html: '<div style="background-color: ' + color + '; opacity: ' + opacity + '; width: ' + size + 'px; height: ' + size + 'px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid white; box-shadow: 0 3px 6px rgba(0,0,0,0.4);"></div>',
-                    iconSize: [size, size],
-                    iconAnchor: [size/2, size],
-                    className: 'fai-marker'
-                  });
-                  layer.setIcon(newIcon);
-                }
-              });
-            } else if (data.type === 'setVisitedStatus') {
-              // Update all markers with visited status
-              var visitedData = data.data;
-              var visitedIds = new Set();
-              visitedData.forEach(function(item) {
-                visitedIds.add(item.id);
-              });
-              map.eachLayer(function(layer) {
-                if (layer._latlng && layer._faiPointId) {
-                  var isVisited = visitedIds.has(layer._faiPointId);
-                  var color, opacity, size;
-                  
-                  if (isVisited) {
-                    color = '#4CAF50'; // Verde per visitati
-                    opacity = 1;
-                    size = 16; // Più piccolo per visitati
-                  } else {
-                    color = '#e74f30'; // Rosso per normali
-                    opacity = 1;
-                    size = 24; // Grande per luoghi da visitare
-                  }
-                  // Update marker icon
-                  var newIcon = L.divIcon({
-                    html: '<div style="background-color: ' + color + '; opacity: ' + opacity + '; width: ' + size + 'px; height: ' + size + 'px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid white; box-shadow: 0 3px 6px rgba(0,0,0,0.4);"></div>',
-                    iconSize: [size, size],
-                    iconAnchor: [size/2, size],
-                    className: 'fai-marker'
-                  });
-                  layer.setIcon(newIcon);
-                }
-              });
-            } else if (data.type === 'updateMarkers') {
-              // Just update markers without changing view
-              console.log('Updating markers without recentering');
-            }
-          } catch (e) {
-            console.error('Error parsing message:', e);
-          }
-        });
-        
-        // Start adding markers after map is ready
-        setTimeout(addBatch, 1000);
-      </script>
-    </body>
-    </html>
-  `;
-};
-
-interface MapScreenProps {
-  onOpenFilterModal?: () => void;
+interface MarkerStyle {
+  color: string;
+  opacity: number;
+  size: number;
 }
 
-export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
-  const [location, setLocation] = useState<Location.LocationObject | null>(null);
-  const [locationLoading, setLocationLoading] = useState(true);
-  const [pointsLoading, setPointsLoading] = useState(true);
-  const [faiPoints, setFaiPoints] = useState<FaiPoint[]>([]);
-  const [visitedIds, setVisitedIds] = useState<Set<number>>(new Set());
-  const [favoritesIds, setFavoritesIds] = useState<Set<number>>(new Set());
-  const [notInterestedIds, setNotInterestedIds] = useState<Set<number>>(new Set());
-  const [selectedPoint, setSelectedPoint] = useState<FaiPoint | null>(null);
+const MARKER_STYLES: Record<PlaceStatus, MarkerStyle> = {
+  none: { color: statusColors.none, opacity: 1, size: 24 },
+  visited: { color: statusColors.visited, opacity: 1, size: 16 },
+  favorite: { color: statusColors.favorite, opacity: 1, size: 28 },
+  notInterested: { color: statusColors.notInterested, opacity: 0.5, size: 16 },
+};
+
+/**
+ * HTML della mappa. Non contiene lo stato dei luoghi: quello arriva via
+ * postMessage, così un check-in non ricrea la WebView (e non perde la posizione).
+ */
+const generateMapHTML = (points: FaiPoint[], center: { lat: number; lng: number }) => `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body, #map { height: 100%; width: 100%; margin: 0; padding: 0; }
+    .leaflet-control-zoom { display: none !important; }
+    .leaflet-control-attribution { font-size: 10px; background: rgba(255,255,255,0.7); }
+    .fai-marker div { border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid white; box-shadow: 0 3px 6px rgba(0,0,0,0.4); }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    var styles = ${JSON.stringify(MARKER_STYLES)};
+    var map = L.map('map', { center: [${center.lat}, ${center.lng}], zoom: 13, zoomControl: false });
+    var userLocation = [${center.lat}, ${center.lng}];
+    map.attributionControl.setPrefix(false);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
+    L.marker(userLocation, { icon: L.divIcon({
+      html: '<div style="background:#007AFF;width:8px;height:8px;border-radius:50%;border:2px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3);"></div>',
+      iconSize: [8, 8], iconAnchor: [4, 4], className: 'user-location-marker'
+    }) }).addTo(map);
+
+    var markersData = ${JSON.stringify(points.map(p => ({ id: p.id, lat: p.lat, lng: p.lng })))};
+    var markers = {};
+    var states = {};
+
+    function iconFor(id) {
+      var s = styles[states[id] || 'none'];
+      return L.divIcon({
+        html: '<div style="background-color:' + s.color + ';opacity:' + s.opacity + ';width:' + s.size + 'px;height:' + s.size + 'px;"></div>',
+        iconSize: [s.size, s.size], iconAnchor: [s.size / 2, s.size], className: 'fai-marker'
+      });
+    }
+
+    var currentIndex = 0;
+    function addBatch() {
+      var end = Math.min(currentIndex + 100, markersData.length);
+      for (var i = currentIndex; i < end; i++) {
+        (function (p) {
+          var m = L.marker([p.lat, p.lng], { icon: iconFor(p.id) }).addTo(map);
+          m.on('click', function () {
+            window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'markerPress', id: p.id }));
+          });
+          markers[p.id] = m;
+        })(markersData[i]);
+      }
+      currentIndex = end;
+      if (currentIndex < markersData.length) setTimeout(addBatch, 10);
+    }
+
+    function handle(data) {
+      if (data.type === 'setCenter') {
+        map.setView([data.lat, data.lng], data.zoom || 15);
+      } else if (data.type === 'goToUser') {
+        map.setView(userLocation, 15);
+      } else if (data.type === 'setStates') {
+        states = data.states;
+        Object.keys(markers).forEach(function (id) { markers[id].setIcon(iconFor(Number(id))); });
+      } else if (data.type === 'updateMarker') {
+        states[data.id] = data.status;
+        if (markers[data.id]) markers[data.id].setIcon(iconFor(data.id));
+      }
+    }
+    function onMessage(event) { try { handle(JSON.parse(event.data)); } catch (e) { console.error(e); } }
+    document.addEventListener('message', onMessage);
+    window.addEventListener('message', onMessage);
+
+    addBatch();
+    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ready' }));
+  </script>
+</body>
+</html>`;
+
+const STATUS_BADGES: Record<Exclude<PlaceStatus, 'none'>, { icon: 'checkmark' | 'star' | 'eye-off'; label: string; color: string }> = {
+  visited: { icon: 'checkmark', label: 'Visitato', color: statusColors.visited },
+  favorite: { icon: 'star', label: 'Preferito', color: statusColors.favorite },
+  notInterested: { icon: 'eye-off', label: 'Non mi interessa', color: statusColors.notInterested },
+};
+
+export default function MapScreen() {
+  const { places, user, statusOf, toggleVisited, toggleFavorite, toggleNotInterested, availableCategories } = usePlaces();
+  const { selectedCategories, toggleCategory, clearCategories } = useCategoryContext();
+  const [center, setCenter] = useState<{ lat: number; lng: number } | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchLoading, setSearchLoading] = useState(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
-  const { availableCategories, setAvailableCategories, selectedCategories, toggleCategory, clearCategories } = useCategoryContext();
   const mapRef = useRef<WebView<object>>(null);
-  // Date di visita per id: lo stato tiene solo gli id, le date servono a elenco e statistiche
-  const visitDatesRef = useRef<Map<number, string>>(new Map());
+  const mapReady = useRef(false);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted') {
-          console.log('Location permission not granted');
-          setLocationLoading(false);
+        if (status === 'granted') {
+          const loc = await Location.getCurrentPositionAsync({});
+          if (!cancelled) setCenter({ lat: loc.coords.latitude, lng: loc.coords.longitude });
           return;
         }
-
-        const loc = await Location.getCurrentPositionAsync({});
-        setLocation(loc);
       } catch (error) {
         console.error('Error getting location:', error);
-      } finally {
-        setLocationLoading(false);
       }
+      if (!cancelled) setCenter(DEFAULT_CENTER);
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const response = await fetch(FAI_DATA_URL);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data: FaiPoint[] = await response.json();
-        setFaiPoints(data);
-        
-        setAvailableCategories(extractCategories(data));
-      } catch (error) {
-        console.error('Error fetching FAI points:', error);
-        // Fallback to local data if remote fails
-        try {
-          const localData: FaiPoint[] = require('../../data/beni-fai.json');
-          setFaiPoints(localData);
-          
-          setAvailableCategories(extractCategories(localData));
-        } catch (localError) {
-          console.error('Error loading local data:', localError);
-        }
-      } finally {
-        setPointsLoading(false);
-      }
-    })();
-  }, [setAvailableCategories]);
+  const filteredPoints = useMemo(() => filterBySelectedCategories(places, selectedCategories), [places, selectedCategories]);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const stored = await AsyncStorage.getItem(VISITED_STORAGE_KEY);
-        const places = parseVisited(stored);
-        visitDatesRef.current = new Map(places.map(place => [place.id, place.visitDate]));
-        setVisitedIds(new Set(places.map(place => place.id)));
-      } catch (error) {
-        console.error('Error loading visited places:', error);
-      }
-    })();
-  }, []);
+  // L'HTML cambia solo con i punti filtrati e il centro iniziale: mai con lo stato dei luoghi
+  const html = useMemo(() => (center ? generateMapHTML(filteredPoints, center) : ''), [filteredPoints, center]);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const stored = await AsyncStorage.getItem(FAVORITES_STORAGE_KEY);
-        if (stored) {
-          setFavoritesIds(new Set(JSON.parse(stored)));
-        }
-      } catch (error) {
-        console.error('Error loading favorites places:', error);
-      }
-    })();
-  }, []);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const stored = await AsyncStorage.getItem(NOT_INTERESTED_STORAGE_KEY);
-        if (stored) {
-          setNotInterestedIds(new Set(JSON.parse(stored)));
-        }
-      } catch (error) {
-        console.error('Error loading not interested places:', error);
-      }
-    })();
-  }, []);
-
-  const getFilteredPoints = useCallback(() => {
-    return filterBySelectedCategories(faiPoints, selectedCategories);
-  }, [faiPoints, selectedCategories]);
-
-  const toggleVisited = useCallback(async (id: number) => {
-    console.log('toggleVisited called with id:', id);
-    setVisitedIds((prev) => {
-      console.log('Previous visitedIds size:', prev.size);
-      const newSet = new Set(prev);
-      if (newSet.has(id)) {
-        newSet.delete(id);
-        visitDatesRef.current.delete(id);
-        console.log('Removing from visited');
-      } else {
-        newSet.add(id);
-        visitDatesRef.current.set(id, new Date().toISOString());
-        console.log('Adding to visited');
-      }
-      console.log('New visitedIds size:', newSet.size);
-      
-      // Save to storage first - EXACTLY like toggleFavorite
-      AsyncStorage.setItem(VISITED_STORAGE_KEY, serializeVisited(newSet, visitDatesRef.current));
-      
-      // Send update message to WebView to change marker color - EXACTLY like toggleFavorite
-      if (mapRef.current) {
-        try {
-          const message = JSON.stringify({
-            type: 'updateMarker',
-            data: {
-              id: id,
-              isVisited: newSet.has(id),
-              isFavorite: favoritesIds.has(id),
-              isNotInterested: notInterestedIds.has(id)
-            }
-          });
-          console.log('Sending updateMarker message:', message);
-          mapRef.current.postMessage(message);
-        } catch (error) {
-          console.error('Error sending message to WebView:', error);
-        }
-      }
-      
-      return newSet;
+  const statesPayload = useMemo(() => {
+    const states: Record<number, PlaceStatus> = {};
+    user.visited.forEach((_, id) => (states[id] = 'visited'));
+    user.favorites.forEach(id => {
+      if (!states[id]) states[id] = 'favorite';
     });
-  }, [favoritesIds, notInterestedIds]);
-
-  const toggleFavorite = useCallback(async (id: number) => {
-    setFavoritesIds((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(id)) {
-        newSet.delete(id);
-      } else {
-        newSet.add(id);
-      }
-      
-      // Save to storage first
-      AsyncStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(newSet)));
-      
-      // Send update message to WebView to change marker color
-      if (mapRef.current) {
-        try {
-          mapRef.current.postMessage(JSON.stringify({
-            type: 'updateMarker',
-            data: {
-              id: id,
-              isVisited: visitedIds.has(id),
-              isFavorite: newSet.has(id),
-              isNotInterested: notInterestedIds.has(id)
-            }
-          }));
-        } catch (error) {
-          console.error('Error sending message to WebView:', error);
-        }
-      }
-      
-      return newSet;
+    user.notInterested.forEach(id => {
+      if (!states[id]) states[id] = 'notInterested';
     });
-  }, [visitedIds, notInterestedIds]);
+    return states;
+  }, [user]);
 
-  const toggleNotInterested = useCallback(async (id: number) => {
-    setNotInterestedIds((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(id)) {
-        newSet.delete(id);
-      } else {
-        newSet.add(id);
-      }
-      
-      // Save to storage first
-      AsyncStorage.setItem(NOT_INTERESTED_STORAGE_KEY, JSON.stringify(Array.from(newSet)));
-      
-      // Send update message to WebView to change marker color
-      if (mapRef.current) {
-        try {
-          mapRef.current.postMessage(JSON.stringify({
-            type: 'updateMarker',
-            data: {
-              id: id,
-              isVisited: visitedIds.has(id),
-              isFavorite: favoritesIds.has(id),
-              isNotInterested: newSet.has(id)
-            }
-          }));
-        } catch (error) {
-          console.error('Error sending message to WebView:', error);
-        }
-      }
-      
-      return newSet;
-    });
-  }, [visitedIds, favoritesIds]);
+  const post = useCallback((message: object) => {
+    mapRef.current?.postMessage(JSON.stringify(message));
+  }, []);
 
-  const openInBrowser = async (url: string) => {
-    await WebBrowser.openBrowserAsync(url);
+  const sendStates = useCallback(() => {
+    post({ type: 'setStates', states: statesPayload });
+  }, [post, statesPayload]);
+
+  const handleWebViewMessage = (event: { nativeEvent: { data: string } }) => {
+    try {
+      const data = JSON.parse(event.nativeEvent.data);
+      if (data.type === 'ready') {
+        mapReady.current = true;
+        sendStates();
+      } else if (data.type === 'markerPress') {
+        setSelectedId(data.id);
+      }
+    } catch (error) {
+      console.error('Error parsing WebView message:', error);
+    }
   };
 
-  const openInGoogleMaps = async (lat: number, lng: number, title: string) => {
-    const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(title)}`;
-    await WebBrowser.openBrowserAsync(googleMapsUrl);
-  };
+  // Dopo ogni cambio di stato aggiorna i marker senza ricaricare la mappa
+  useEffect(() => {
+    if (mapReady.current) sendStates();
+  }, [sendStates]);
+
+  const selectedPoint = selectedId === null ? null : (places.find(p => p.id === selectedId) ?? null);
+  const selectedStatus = selectedPoint ? statusOf(selectedPoint.id) : 'none';
 
   const searchLocation = async (query: string) => {
-    if (!query.trim()) {
-      return;
-    }
-
+    if (!query.trim()) return;
     setSearchLoading(true);
     try {
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&countrycodes=it`,
-        {
-          headers: {
-            'User-Agent': 'FAInder/1.0 (giacomoguaresi.dev@gmail.com)'
-          }
-        }
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1&countrycodes=it`,
+        { headers: { 'User-Agent': 'FAInder (+https://github.com/GiacomoGuaresi/FAInder)' } }
       );
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const text = await response.text();
-      
-      if (!text || text.trim() === '') {
-          return;
+      const data: SearchResult[] = text.trim() ? JSON.parse(text) : [];
+      if (data.length > 0) {
+        post({ type: 'setCenter', lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), zoom: 15 });
+        setSearchQuery(data[0].display_name);
       }
-      
-      try {
-        const data: SearchResult[] = JSON.parse(text);
-        // Zoom automatico sul primo risultato
-        if (data.length > 0) {
-          handleSearchResultPress(data[0]);
-        }
-      } catch (parseError) {
-        console.error('JSON parse error:', parseError, 'Response text:', text);
-        }
     } catch (error) {
       console.error('Error searching location:', error);
     } finally {
@@ -585,790 +222,211 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
     }
   };
 
-  const handleSearchResultPress = (result: SearchResult) => {
-    const lat = parseFloat(result.lat);
-    const lng = parseFloat(result.lon);
-    
-    if (mapRef.current) {
-      mapRef.current.postMessage(JSON.stringify({
-        type: 'setCenter',
-        lat: lat,
-        lng: lng,
-        zoom: 15
-      }));
-    }
-    
-    setSearchQuery(result.display_name);
-  };
-
-  const handleWebViewMessage = (event: any) => {
-    try {
-      const data = JSON.parse(event.nativeEvent.data);
-      if (data.type === 'markerPress') {
-        const point = faiPoints.find(p => p.id === data.data.id);
-        if (point) {
-          setSelectedPoint(point);
-        }
-      }
-    } catch (error) {
-      console.error('Error parsing WebView message:', error);
-    }
-  };
-
-  const openFilterModal = () => {
-    setIsFilterModalOpen(true);
-  };
-
-  const closeFilterModal = () => {
-    setIsFilterModalOpen(false);
-  };
-
-  // Search only on enter and blur, not while typing
-
-  useEffect(() => {
-    // Force update ALL markers when visitedIds changes
-    if (mapRef.current && visitedIds.size > 0) {
-      // Send update for each visited point to force color refresh
-      visitedIds.forEach((id) => {
-        try {
-          mapRef.current?.postMessage(JSON.stringify({
-            type: 'updateMarker',
-            data: {
-              id: id,
-              isVisited: true,
-              isFavorite: favoritesIds.has(id),
-              isNotInterested: notInterestedIds.has(id)
-            }
-          }));
-        } catch (error) {
-          console.error('Error sending force update for visited marker:', error);
-        }
-      });
-    }
-  }, [visitedIds, favoritesIds, notInterestedIds]);
-
-  if (locationLoading || pointsLoading) {
+  if (!center) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#007AFF" />
-        <Text style={styles.loadingText}>
-          {pointsLoading ? 'Caricamento punti FAI...' : 'Ottenendo la posizione...'}
-        </Text>
-        {pointsLoading && (
-          <Text style={styles.loadingSubtext}>
-            Potrebbero volerci alcuni secondi
-          </Text>
-        )}
+        <ActivityIndicator size="large" color={colors.orange} />
+        <Text style={styles.loadingText}>Ottenendo la posizione...</Text>
       </View>
     );
   }
 
   return (
     <ErrorBoundary>
-      <View style={{ flex: 1 }}>
-        {/* Search Bar */}
+      <View style={styles.container}>
         <View style={styles.searchContainer}>
-          <View style={styles.searchInputContainer}>
-            <Ionicons name="search" size={20} color="#222" style={styles.searchIcon} />
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Cerca Luogo"
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              onSubmitEditing={() => {
-                if (searchQuery.trim()) {
-                  searchLocation(searchQuery);
-                }
-              }}
-              onBlur={() => {
-                if (searchQuery.trim()) {
-                  searchLocation(searchQuery);
-                }
-              }}
-            />
-            {searchLoading && (
-              <ActivityIndicator size="small" color="#007AFF" style={styles.searchLoading} />
-            )}
-            {searchQuery.length > 0 && (
-              <TouchableOpacity
-                style={styles.clearButton}
-                onPress={() => {
-                  setSearchQuery('');
-                            }}
-              >
-                <Ionicons name="close-circle" size={16} color="#222" />
-              </TouchableOpacity>
-            )}
-          </View>
+          <SearchPill
+            placeholder="Cerca un indirizzo"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onClear={() => setSearchQuery('')}
+            onSearchPress={() => searchLocation(searchQuery)}
+            onSubmitEditing={() => searchLocation(searchQuery)}
+            loading={searchLoading}
+          />
         </View>
 
         <View style={styles.mapContainer}>
           <WebView<object>
             ref={mapRef}
             style={styles.map}
-            source={{ html: generateMapHTML(getFilteredPoints(), visitedIds, favoritesIds, notInterestedIds, location || undefined) }}
+            source={{ html }}
             onMessage={handleWebViewMessage}
-            javaScriptEnabled={true}
-            domStorageEnabled={true}
+            onLoadStart={() => {
+              mapReady.current = false;
+            }}
+            javaScriptEnabled
+            domStorageEnabled
             applicationNameForUserAgent="FAInder/1.0 (+https://github.com/GiacomoGuaresi/FAInder)"
-            startInLoadingState={true}
-            key={`${getFilteredPoints().length}-${location?.coords.latitude}-${location?.coords.longitude}-${Array.from(selectedCategories).join(',')}`}
+            startInLoadingState
             renderLoading={() => (
               <View style={styles.center}>
-                <ActivityIndicator size="large" color="#e74f30" />
-                <Text style={styles.loadingText}>Caricamento punti FAI...</Text>
-                <Text style={styles.loadingSubtext}>Questo potrebbe richiedere qualche secondo</Text>
+                <ActivityIndicator size="large" color={colors.orange} />
+                <Text style={styles.loadingText}>Caricamento mappa...</Text>
               </View>
             )}
           />
 
-          {/* Filter Button - positioned relative to map container */}
-          {availableCategories.length > 0 && (
-            <TouchableOpacity 
-              style={[
-                styles.filterMapButton,
-                selectedCategories.size > 0 && styles.filterMapButtonActive
-              ]}
-              onPress={openFilterModal}
-            >
-              <Ionicons 
-                name="funnel" 
-                size={16} 
-                color={selectedCategories.size > 0 ? "white" : "#222"} 
+          <View style={styles.controls}>
+            <View>
+              <IconButton
+                icon="options-outline"
+                accessibilityLabel="Filtra per categoria"
+                floating
+                color={selectedCategories.size > 0 ? colors.orange : colors.ink}
+                onPress={() => setIsFilterModalOpen(true)}
               />
               {selectedCategories.size > 0 && (
                 <View style={styles.filterBadge}>
                   <Text style={styles.filterBadgeText}>{selectedCategories.size}</Text>
                 </View>
               )}
-            </TouchableOpacity>
-          )}
+            </View>
+            <IconButton icon="locate" accessibilityLabel="Vai alla mia posizione" floating onPress={() => post({ type: 'goToUser' })} />
+          </View>
         </View>
 
-        <Modal
-          visible={selectedPoint !== null}
-          transparent={true}
-          animationType="fade"
-          onRequestClose={() => setSelectedPoint(null)}
-        >
-          <TouchableOpacity 
-            style={styles.modalOverlay} 
-            activeOpacity={1}
-            onPress={() => setSelectedPoint(null)}
-          >
-            <TouchableOpacity 
-              style={styles.modalContent}
-              activeOpacity={1}
-              onPress={(e) => e.stopPropagation()}
-            >
-              <TouchableOpacity
-                style={styles.closeButton}
-                onPress={() => setSelectedPoint(null)}
-              >
-                <Ionicons name="close" size={16} color="#222" />
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={styles.favoriteIconButton}
-                onPress={() => {
-                  if (selectedPoint) {
-                    toggleFavorite(selectedPoint.id);
-                  }
-                }}
-              >
-                <Ionicons 
-                  name={selectedPoint && favoritesIds.has(selectedPoint.id) ? "star" : "star-outline"} 
-                  size={20} 
-                  color="#FFD700" 
-                />
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={styles.notInterestedIconButton}
-                onPress={() => {
-                  if (selectedPoint) {
-                    toggleNotInterested(selectedPoint.id);
-                  }
-                }}
-              >
-                <Ionicons 
-                  name={selectedPoint && notInterestedIds.has(selectedPoint.id) ? "eye-off" : "eye-off-outline"} 
-                  size={20} 
-                  color="#222" 
-                />
-              </TouchableOpacity>
-              
-              <Text style={styles.modalTitle}>{selectedPoint?.title}</Text>
+        <Modal visible={selectedPoint !== null} transparent animationType="fade" onRequestClose={() => setSelectedId(null)}>
+          <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setSelectedId(null)}>
+            <TouchableOpacity style={styles.modalContent} activeOpacity={1} onPress={e => e.stopPropagation()}>
+              <View style={styles.modalTopRow}>
+                <View style={styles.modalTopActions}>
+                  <IconButton
+                    icon={selectedPoint && user.favorites.has(selectedPoint.id) ? 'star' : 'star-outline'}
+                    accessibilityLabel="Preferito"
+                    color={statusColors.favorite}
+                    onPress={() => selectedPoint && toggleFavorite(selectedPoint.id)}
+                  />
+                  <IconButton
+                    icon={selectedPoint && user.notInterested.has(selectedPoint.id) ? 'eye-off' : 'eye-off-outline'}
+                    accessibilityLabel="Non mi interessa"
+                    onPress={() => selectedPoint && toggleNotInterested(selectedPoint.id)}
+                  />
+                </View>
+                <IconButton icon="close" accessibilityLabel="Chiudi" onPress={() => setSelectedId(null)} />
+              </View>
+
+              {selectedPoint?.categories && selectedPoint.categories.length > 0 && (
+                <Text style={styles.modalCategory}>{selectedPoint.categories.map(c => c.name).join(' · ')}</Text>
+              )}
+              <Text style={styles.modalTitle}>{selectedPoint ? decodeHtmlEntities(selectedPoint.title) : ''}</Text>
               {selectedPoint?.description ? (
-                <Text style={styles.modalDescription}>
-                  {truncateText(decodeHtmlEntities(selectedPoint.description))}
-                </Text>
+                <Text style={styles.modalDescription}>{truncateText(decodeHtmlEntities(selectedPoint.description))}</Text>
               ) : (
                 <Text style={styles.modalDescriptionPlaceholder}>Nessuna descrizione disponibile</Text>
               )}
-              
-              {/* Categories */}
-              {selectedPoint?.categories && selectedPoint.categories.length > 0 && (
-                <View style={styles.categoriesContainer}>
-                  <Text style={styles.categoriesTitle}>Categorie:</Text>
-                  <View style={styles.categoriesList}>
-                    {selectedPoint.categories.map((category) => (
-                      <View key={category.id} style={styles.categoryBadge}>
-                        <Text style={styles.categoryBadgeText}>{category.name}</Text>
-                      </View>
-                    ))}
-                  </View>
+
+              {selectedStatus !== 'none' && (
+                <View style={styles.badge}>
+                  <Ionicons name={STATUS_BADGES[selectedStatus].icon} size={12} color={STATUS_BADGES[selectedStatus].color} />
+                  <Text style={[styles.badgeText, { color: STATUS_BADGES[selectedStatus].color }]}>{STATUS_BADGES[selectedStatus].label}</Text>
                 </View>
               )}
-              
-              {selectedPoint && visitedIds.has(selectedPoint.id) && (
-                <View style={styles.visitedBadge}>
-                  <Ionicons name="checkmark" size={12} color="#4CAF50" />
-                  <Text style={styles.visitedBadgeText}> Già visitato</Text>
-                </View>
-              )}
-              {selectedPoint && favoritesIds.has(selectedPoint.id) && (
-                <View style={styles.favoriteBadge}>
-                  <Ionicons name="star" size={12} color="#FFD700" />
-                  <Text style={styles.favoriteBadgeText}> Preferito</Text>
-                </View>
-              )}
-              {selectedPoint && notInterestedIds.has(selectedPoint.id) && (
-                <View style={styles.notInterestedBadge}>
-                  <Ionicons name="close" size={12} color="#222" />
-                  <Text style={styles.notInterestedBadgeText}> Non interessato</Text>
-                </View>
-              )}
-              
-              <View style={styles.modalButtonRow}>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.visitButton]}
-                  onPress={() => {
-                    if (selectedPoint) {
-                      toggleVisited(selectedPoint.id);
+
+              <View style={styles.modalActions}>
+                <Button
+                  label={selectedStatus === 'visited' ? 'Visitato' : 'Segna come visitato'}
+                  icon={selectedStatus === 'visited' ? 'checkmark-circle' : 'checkmark-circle-outline'}
+                  variant={selectedStatus === 'visited' ? 'outline' : 'primary'}
+                  block
+                  onPress={() => selectedPoint && toggleVisited(selectedPoint.id)}
+                />
+                <View style={styles.modalLinks}>
+                  <Button label="Pagina FAI" variant="link" onPress={() => selectedPoint && WebBrowser.openBrowserAsync(selectedPoint.url)} />
+                  <Button
+                    label="Indicazioni"
+                    variant="link"
+                    onPress={() =>
+                      selectedPoint &&
+                      WebBrowser.openBrowserAsync(`https://www.google.com/maps/search/?api=1&query=${selectedPoint.lat},${selectedPoint.lng}`)
                     }
-                  }}
-                >
-                  <View style={styles.buttonContent}>
-                    <Ionicons 
-                      name={selectedPoint && visitedIds.has(selectedPoint.id) ? "close-circle" : "checkmark-circle"} 
-                      size={16} 
-                      color="white" 
-                    />
-                    <Text style={styles.modalButtonText}>
-                      {selectedPoint && visitedIds.has(selectedPoint.id) ? 'Non visitato' : 'Visitato'}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.detailsButton]}
-                  onPress={() => {
-                    if (selectedPoint) {
-                      openInBrowser(selectedPoint.url);
-                    }
-                  }}
-                >
-                  <View style={styles.buttonContent}>
-                    <Ionicons name="globe" size={16} color="white" />
-                    <Text style={styles.modalButtonText}>Dettagli</Text>
-                  </View>
-                </TouchableOpacity>
+                  />
+                </View>
               </View>
-              
-              <TouchableOpacity
-                style={[styles.modalButton, styles.mapsButtonFull]}
-                onPress={() => {
-                  if (selectedPoint) {
-                    openInGoogleMaps(selectedPoint.lat, selectedPoint.lng, selectedPoint.title);
-                  }
-                }}
-              >
-                <View style={styles.buttonContent}>
-                  <Ionicons name="map" size={16} color="white" />
-                  <Text style={styles.modalButtonText}>Mostra sulla mappa</Text>
-                </View>
-              </TouchableOpacity>
+            </TouchableOpacity>
+          </TouchableOpacity>
+        </Modal>
+
+        <Modal visible={isFilterModalOpen} transparent animationType="fade" onRequestClose={() => setIsFilterModalOpen(false)}>
+          <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setIsFilterModalOpen(false)}>
+            <TouchableOpacity style={styles.modalContent} activeOpacity={1} onPress={e => e.stopPropagation()}>
+              <View style={styles.modalTopRow}>
+                <Text style={styles.modalTitleLeft}>Filtra per categoria</Text>
+                <IconButton icon="close" accessibilityLabel="Chiudi" onPress={() => setIsFilterModalOpen(false)} />
+              </View>
+              <ScrollView style={styles.filterList} contentContainerStyle={styles.chips} showsVerticalScrollIndicator={false}>
+                {availableCategories.map(category => (
+                  <Chip
+                    key={String(category.id)}
+                    label={category.name}
+                    selected={selectedCategories.has(category.id)}
+                    onPress={() => toggleCategory(category.id)}
+                  />
+                ))}
+              </ScrollView>
+              <View style={styles.filterFooter}>
+                <Button label="Azzera" variant="link" disabled={selectedCategories.size === 0} onPress={clearCategories} />
+                <Button label="Applica" onPress={() => setIsFilterModalOpen(false)} />
+              </View>
             </TouchableOpacity>
           </TouchableOpacity>
         </Modal>
       </View>
-
-      {/* Filter Modal */}
-      <Modal
-        visible={isFilterModalOpen}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={closeFilterModal}
-      >
-        <TouchableOpacity 
-          style={styles.filterModalOverlay} 
-          activeOpacity={1}
-          onPress={closeFilterModal}
-        >
-          <TouchableOpacity 
-            style={styles.filterModalContent}
-            activeOpacity={1}
-            onPress={(e) => e.stopPropagation()}
-          >
-            <View style={styles.filterModalHeader}>
-              <Text style={styles.filterModalTitle}>Filtra per Categoria</Text>
-              <TouchableOpacity onPress={closeFilterModal} style={styles.filterModalClose}>
-                <Ionicons name="close" size={24} color="#333333" />
-              </TouchableOpacity>
-            </View>
-            
-            <ScrollView style={styles.filterModalList} showsVerticalScrollIndicator={false}>
-              {availableCategories.map((category) => {
-                const isSelected = selectedCategories.has(category.id);
-                return (
-                  <TouchableOpacity
-                    key={category.id}
-                    style={styles.categoryItem}
-                    onPress={() => toggleCategory(category.id)}
-                  >
-                    <View style={[
-                      styles.categoryCheckbox,
-                      isSelected && styles.categoryCheckboxSelected
-                    ]}>
-                      {isSelected && <View style={styles.categoryCheckboxInner} />}
-                    </View>
-                    <Text style={styles.categoryText}>
-                      {category.name}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-            
-            <View style={styles.filterModalFooter}>
-              <TouchableOpacity 
-                onPress={() => {
-                  clearCategories();
-                }} 
-                style={styles.clearFiltersButtonModal}
-                disabled={selectedCategories.size === 0}
-              >
-                <Ionicons 
-                  name="close-circle" 
-                  size={20} 
-                  color={selectedCategories.size > 0 ? "#e74f30" : "#ccc"} 
-                />
-              </TouchableOpacity>
-              <TouchableOpacity 
-                style={styles.applyFiltersButton}
-                onPress={closeFilterModal}
-              >
-                <Text style={styles.applyFiltersText}>Applica</Text>
-              </TouchableOpacity>
-            </View>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      </Modal>
     </ErrorBoundary>
   );
 }
 
 const styles = StyleSheet.create({
-  mapContainer: {
-    flex: 1,
-    position: 'relative',
-  },
+  container: { flex: 1 },
+  mapContainer: { flex: 1, position: 'relative' },
   map: { flex: 1 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  loadingText: {
-    marginTop: 16,
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    textAlign: 'center',
-  },
-  loadingSubtext: {
-    marginTop: 8,
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-  },
-  searchContainer: {
-    position: 'absolute',
-    top: 10,
-    left: 16,
-    right: 16,
-    zIndex: 1,
-  },
-  searchInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  searchIcon: {
-    marginRight: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 16,
-    paddingVertical: 4,
-  },
-  searchLoading: {
-    marginLeft: 8,
-  },
-  clearButton: {
-    marginLeft: 8,
-    padding: 4,
-  },
-  searchResultsContainer: {
-    backgroundColor: 'white',
-    borderRadius: 10,
-    marginTop: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
-    maxHeight: 200,
-  },
-  searchResultItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  resultIcon: {
-    marginRight: 12,
-  },
-  searchResultText: {
-    flex: 1,
-    fontSize: 14,
-    color: '#333',
-  },
-  noResultsContainer: {
-    padding: 16,
-    alignItems: 'center',
-  },
-  noResultsText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  modalContent: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 24,
-    width: '100%',
-    maxWidth: 320,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 12,
-  },
-  closeButton: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#f0f0f0',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  favoriteIconButton: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255, 215, 0, 0.1)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  notInterestedIconButton: {
-    position: 'absolute',
-    top: 8,
-    left: 48,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(102, 102, 102, 0.1)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  closeButtonText: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#666',
-  },
-  modalTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 8,
-    textAlign: 'center',
-    marginTop: 20,
-    color: '#333',
-  },
-  modalDescription: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-    marginBottom: 12,
-    lineHeight: 20,
-  },
-  modalDescriptionPlaceholder: {
-    fontSize: 14,
-    color: '#999',
-    textAlign: 'center',
-    marginBottom: 12,
-    fontStyle: 'italic',
-  },
-  visitedBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  visitedBadgeText: {
-    color: '#4CAF50',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  favoriteBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  favoriteBadgeText: {
-    color: '#FFD700',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  notInterestedBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  notInterestedBadgeText: {
-    color: '#666',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  modalButtonRow: {
-    flexDirection: 'row',
-    gap: 12,
-    width: '100%',
-  },
-  modalButton: {
-    flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 10,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  visitButton: {
-    backgroundColor: '#4CAF50',
-  },
-  mapsButton: {
-    backgroundColor: '#4285F4',
-  },
-  mapsButtonFull: {
-    backgroundColor: '#4285F4',
-    marginTop: 12,
-    width: '100%',
-    flex: undefined,
-  },
-  favoriteButton: {
-    backgroundColor: '#FFD700',
-  },
-  notInterestedButton: {
-    backgroundColor: '#666666',
-  },
-  detailsButton: {
-    backgroundColor: '#e74f30',
-  },
-  buttonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  modalButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 14,
-  },
-  filterMapButton: {
-    position: 'absolute',
-    bottom: 20,
-    left: 16,
-    backgroundColor: 'white',
-    borderRadius: 10,
-    padding: 10,
-    margin: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
-    zIndex: 1000,
-    flexDirection: 'row',
-    width: 50,
-    height: 50,
-  },
-  filterMapButtonActive: {
-    backgroundColor: '#e74f30',
-  },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.l, backgroundColor: colors.page },
+  loadingText: { ...typography.bodyMedium, marginTop: spacing.m, color: colors.ink, textAlign: 'center' },
+  searchContainer: { position: 'absolute', top: spacing.m, left: spacing.m, right: spacing.m, zIndex: 1 },
+  controls: { position: 'absolute', bottom: spacing.l, right: spacing.m, gap: spacing.s + 4, alignItems: 'center' },
   filterBadge: {
     position: 'absolute',
-    top: -4,
-    right: -4,
-    backgroundColor: '#e74f30',
-    borderRadius: 8,
-    width: 14,
-    height: 14,
+    top: -2,
+    right: -2,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: colors.orange,
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
   },
-  filterBadgeText: {
-    color: 'white',
-    fontSize: 10,
-    fontWeight: '600',
-  },
-  filterModalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  filterModalContent: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 24,
-    width: '90%',
-    maxWidth: 320,
-    maxHeight: '80%',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  filterModalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  filterModalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  filterModalClose: {
-    padding: 4,
-  },
-  filterModalList: {
-    maxHeight: 300,
-  },
-  filterModalFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 16,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
-  },
-  clearFiltersButtonModal: {
-    padding: 8,
-  },
-  applyFiltersButton: {
-    backgroundColor: '#e74f30',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  applyFiltersText: {
-    color: 'white',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  categoryItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-    paddingVertical: 4,
-  },
-  categoryCheckbox: {
-    width: 20,
-    height: 20,
-    borderRadius: 4,
-    borderWidth: 2,
-    borderColor: '#ccc',
-    marginRight: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  categoryCheckboxSelected: {
-    backgroundColor: '#e74f30',
-    borderColor: '#e74f30',
-  },
-  categoryCheckboxInner: {
-    width: 8,
-    height: 8,
-    borderRadius: 2,
-    backgroundColor: 'white',
-  },
-  categoryText: {
-    fontSize: 14,
-    color: '#333',
-    flex: 1,
-  },
-  categoriesContainer: {
+  filterBadgeText: { ...typography.labelSmall, fontSize: 10, lineHeight: 12, color: colors.white },
+  modalOverlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', alignItems: 'center', padding: spacing.l },
+  modalContent: {
+    backgroundColor: colors.white,
+    borderRadius: radius.sm,
+    padding: spacing.l,
     width: '100%',
-    marginTop: 12,
-    marginBottom: 8,
+    maxWidth: 360,
+    maxHeight: '85%',
+    gap: spacing.s,
   },
-  categoriesTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 6,
-  },
-  categoriesList: {
+  modalTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginLeft: -spacing.s, marginRight: -spacing.s },
+  modalTopActions: { flexDirection: 'row' },
+  modalCategory: { ...typography.labelSmall, color: colors.orange },
+  modalTitle: { ...typography.h2, color: colors.ink },
+  modalTitleLeft: { ...typography.h3, color: colors.ink, paddingLeft: spacing.s },
+  modalDescription: { ...typography.body, color: colors.ink2 },
+  modalDescriptionPlaceholder: { ...typography.caption, color: colors.muted, fontStyle: 'italic' },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  badgeText: { ...typography.labelSmall },
+  modalActions: { gap: spacing.s, marginTop: spacing.s },
+  modalLinks: { flexDirection: 'row', justifyContent: 'space-between' },
+  filterList: { maxHeight: 360 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, paddingVertical: spacing.s },
+  filterFooter: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  categoryBadge: {
-    backgroundColor: '#f0f0f0',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  categoryBadgeText: {
-    fontSize: 12,
-    color: '#666',
-    fontWeight: '500',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: spacing.s,
+    paddingTop: spacing.m,
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSoft,
   },
 });

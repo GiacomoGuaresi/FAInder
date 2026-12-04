@@ -38,10 +38,11 @@ app/                 screens (Expo Router)
   (tabs)/explore.tsx   membership card
   (tabs)/statistiche.tsx, luoghi-*.tsx, tutti-luoghi.tsx   statistics and lists
   (tabs)/_layout.tsx   tabs and side menu
-lib/                 logic without React: filters, visits, statistics, text helpers
+lib/                 logic without React: places state and lists, data loading, filters, visits, statistics, text helpers
 __tests__/           Jest tests for lib/
-contexts/            category filters shared between screens
-components/, hooks/, constants/   UI building blocks and theme (tokens follow docs/DESIGN.md)
+contexts/            PlacesProvider (places + visited/favourites/not interested, persisted) and category filters
+components/ui/       design primitives (Button, Chip, Card, SearchPill, ...) following docs/DESIGN.md
+components/, constants/   other UI building blocks and the theme tokens
 data/beni-fai.json   places shown by the app, regenerated every night
 scripts/             data script, its tests, local build script
 ```
