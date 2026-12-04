@@ -1013,7 +1013,7 @@
     "lat": 42.067655,
     "lng": 14.443587,
     "url": "https://fondoambiente.it/luoghi/le-poesie-di-finoli",
-    "description": "Per gli iscritti FAI sconto del 10% per l&#39;acquisto di prodotti artigianali",
+    "description": "Per gli iscritti FAI riduzione del 10% per l&#39;acquisto di prodotti artigianali",
     "categories": [
       {
         "id": 13,
@@ -1554,6 +1554,20 @@
       {
         "id": 9,
         "name": "Soggiornare e mangiare"
+      }
+    ]
+  },
+  {
+    "id": 107733,
+    "title": "BORGO DI TORNARECCIO",
+    "lat": 42.0369638,
+    "lng": 14.4147229,
+    "url": "https://fondoambiente.it/luoghi/borgo-di-tornareccio",
+    "description": "Per iscritti FAI riduzione del 20% per la visita guidata alla rassegna diffusa di mosaici &quot;Un mosaico per Tornareccio&quot; (CH) Ben 93 mosaici, 226 artisti coinvolti, 12 curatori e una collaborazione consolidata con Ravenna, la capitale mondiale dell&#39;arte musiva. Tutto questo &egrave; il museo a cielo aperto di Tornareccio, fatto di splendide opere che colorano le vie e le piazze: sono installate sulle facciate delle case e raffigurano bozzetti di numerosi autori che, a partire dal 2006, hanno partecipato alla raseegna d&rsquo;arte contemporanea &quot;Un Mosaico per Tornareccio&quot;. &nbsp; &nbsp;",
+    "categories": [
+      {
+        "id": 8,
+        "name": "Visitare luoghi d'arte"
       }
     ]
   },
@@ -5288,6 +5302,20 @@
       {
         "id": 9,
         "name": "Soggiornare e mangiare"
+      }
+    ]
+  },
+  {
+    "id": 86398,
+    "title": "TERME DI AGNANO",
+    "lat": 40.8261769,
+    "lng": 14.1708579,
+    "url": "https://fondoambiente.it/luoghi/terme-di-agnano",
+    "description": "Per iscritti FAI riduzione del 15% ingresso completo Stufe e Piscine e ingresso completo Stufe, Piscine + aperitivo Immerso nel suggestivo panorama dei Campi Flegrei, a pochi minuti dal centro di Napoli, il complesso delle Terme di Agnano unisce il patrimonio archeologico e geologico con l&rsquo;arte millenaria del benessere. Gi&agrave; note in epoca greca e celebrate dai romani per le straordinarie propriet&agrave; terapeutiche delle loro acque e dei vapori naturali, le Terme di Agnano custodiscono una storia lunga millenni. Passeggiando nel Parco del Benessere, gli ospiti sono circondati da una natura rigogliosa che abbraccia testimonianze storiche uniche: dalle imponenti rovine delle Terme Romane di et&agrave; adrianea, adagiate sulle pendici del Monte Spina, fino alle celebri Stufe di San Germano, antiche saune naturali alimentate direttamente dal calore geotermico del sottosuolo, uniche al mondo per caratteristiche microclimatiche. Oggi il complesso offre un&rsquo;esperienza di rigenerazione completa che unisce tradizione e innovazione: Piscine Termali: vasche interne ed esterne alimentate da preziose acque sulfuree, salso-bromo-iodiche e bicarbonato-alcaline, ricche di oligoelementi naturali. Stufe di San Germano: antichi ambienti in tufo dove il calore secco che sprigiona naturalmente dal sottosuolo vulcanico favorisce una profonda purificazione e il riequilibrio psicofisico, in un rituale di benessere tramandato dall&#39;antichit&agrave;. Percorsi benessere, SPA e gusto: spazi contemporanei dedicati al relax profondo che integrano l&#39;esperienza delle acque termali e delle stufe con moderne aree relax pensate per il massimo comfort, pause di gusto e massaggi rigeneranti. Un&rsquo;oasi di quiete e cultura in cui rallentare, riscoprire l&rsquo;armonia con il paesaggio e vivere la storia di Napoli attraverso il potere rigenerante della natura. Contatta le Piscine Termali allo 081 230 5846 o scrivendo a piscine@termediagnano.com Contatta le Stufe di San Germano allo 081 2158349 o scrivendo a stufedisangermano@termediagnano.com",
+    "categories": [
+      {
+        "id": 15,
+        "name": "Rilassarmi"
       }
     ]
   },
@@ -14332,20 +14360,6 @@
     ]
   },
   {
-    "id": 40190,
-    "title": "TEATRO MANZONI ",
-    "lat": 45.4697657,
-    "lng": 9.1924709,
-    "url": "https://fondoambiente.it/luoghi/teatro-manzoni-milano-40190",
-    "description": "Per gli iscritti FAI riduzione del 20% al Teatro Manzoni di Milano, ogni tessera FAI d&agrave; diritto all&#39;acquisto di 2 biglietti ridotti: La modalit&agrave; di acquisto online prevede l&#39;inserimento del codice sconto nel sito www.teatromanzoni.it, &egrave; possibile scrivere a gruppi@teatromanzoni.it oppure in biglietteria ( da luned&igrave; a sabato dalle 12.30 alle 19 orario continuato ) presentando tessera FAI e facendo riferimento alla newsletter mensile di competenza del mese mandata dal teatro. PER ACQUISTI SOLO SUL SITO DEGLI SPETTACOLI VEDERE I SINGOLI CODICI SCONTI SCOPRI TUTTO IL PROGRAMMA DEL TEATRO PROSA Dal 12 al 22 novembre 2026&nbsp;ASSASSINIO SULL&rsquo;ORIENT EXPRESS di Agatha Christie&nbsp;Repliche dal marted&igrave; al venerd&igrave;: ore 20.45 / sabato 21 novembre ore 15.30 Codice promozionale: PRASOECG1126CV Dal 26 novembre al 6 dicembre 2026 INDOVINA CHI VIENE A CENA? di William Arthur Rose - Adattamento teatrale di Mario Scaletta&nbsp;Cesare Bocci e Vittoria Belvedere&nbsp;&nbsp;Repliche dal marted&igrave; al venerd&igrave;: ore 20.45 / sabato 5 dicembre ore 20.45&nbsp; Codice promozionale: PRBBICVAC1126CV &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;",
-    "categories": [
-      {
-        "id": 10,
-        "name": "Assistere a uno spettacolo"
-      }
-    ]
-  },
-  {
     "id": 41374,
     "title": "TEATRO MARTINITT",
     "lat": 45.4756675,
@@ -15368,6 +15382,20 @@
       {
         "id": 8,
         "name": "Visitare luoghi d'arte"
+      }
+    ]
+  },
+  {
+    "id": 40190,
+    "title": "TEATRO MANZONI -ING",
+    "lat": 45.4697657,
+    "lng": 9.1924709,
+    "url": "https://fondoambiente.it/luoghi/teatro-manzoni-milano-40190",
+    "description": "Per gli iscritti FAI riduzione del 20% al Teatro Manzoni - ING di Milano, ogni tessera FAI d&agrave; diritto all&#39;acquisto di 2 biglietti ridotti: Riduzione del 20% sul prezzo intero del biglietto, nel settore poltronissima, per gli spettacoli della Stagione Teatrale 2026-27 dei cartelloni &ldquo;La Prosa&rdquo;, &ldquo;Ridere alla Grande&rdquo;, &ldquo;Manzoni Family&rdquo;, &ldquo;Manzoni Extra&rdquo;, dove previsto dagli accordi contrattuali con le produzioni. Sono esclusi dalla convenzione gli spettacoli: rassegna Extra &ldquo;Note d&rsquo;autore&rdquo;, rassegna Prosa fuori abbonamento, lo spettacolo &ldquo;Intelligenza artigianale&rdquo; de I Legnanesi, La recita del 31 dicembre 2026 e tutte le recite che verranno effettuate durante le festivit&agrave; e tutti gli altri spettacoli che per accordi non prevedono riduzioni. Le presenti agevolazioni sono valide fino ad esaurimento dei posti ridotti disponibili. Serate in convenzione: Per la rassegna &ldquo;Prosa&rdquo;: marted&igrave;, mercoled&igrave;, gioved&igrave; e venerd&igrave; ore 20,45 e sabato solo recita ore 15.30 Per la rassegna &ldquo;Ridere alla grande&rdquo;: dal luned&igrave; al venerd&igrave; ore 20,45 Per la rassegna &ldquo;Manzoni Family&rdquo;: il sabato pomeriggio ore 15.00 e ore 17.30 Per la rassegna &ldquo;Extra&rdquo;: dal luned&igrave; al venerd&igrave; ore 20,45 La modalit&agrave; di acquisto online prevede l&#39;inserimento del codice sconto nel sito www.teatromanzoni.it, &egrave; possibile scrivere a gruppi@teatromanzoni.it oppure in biglietteria ( da luned&igrave; a sabato dalle 12.30 alle 19 orario continuato ) presentando tessera FAI e facendo riferimento alla newsletter mensile di competenza del mese mandata dal teatro. PER ACQUISTI SOLO SUL SITO DEGLI SPETTACOLI VEDERE I SINGOLI CODICI SCONTI SCOPRI TUTTO IL PROGRAMMA DEL TEATRO PROSA Dal 26 novembre al 6 dicembre 2026 INDOVINA CHI VIENE A CENA? di William Arthur Rose - Adattamento teatrale di Mario Scaletta&nbsp;&nbsp;Codice promozionale: PRBBICVAC1126CV RIDERE ALLA GRANDE Sabato 12 dicembre 2026 - ore 20.45 STAI KARMA Michele Basile Regia Massimiliano Cividati&nbsp;Codice promozionale: RGMBSK1226CV EXTRA Domenica 13 dicembre 2026 - ore 20.45 THE LAST CHRISTMAS CAROL&nbsp;American Classical Ballet e MAB&nbsp;Codice promozionale: EXTLCCACB1226CV Dal 3 al 6 gennaio 2027 BUON COMPLEANNO RAUL &ndash; Generazioni magiche&nbsp;Raul Cremona&nbsp;Codice promozionale: EXRCBCR0127CV FAMILY Sabato 19 dicembre 2026 - ore 15.00 e ore 17.30 Un Teatro da Favola LA NOTTE IN CUI BABBO DIVENNE NATALE&nbsp;Codice promozionale: FMTDFNBN1226CV Sabato 9 gennaio 2027 - ore 15.00 e ore 17.30- in vendita dal 1&deg; dicembre ore 10.00 Un Teatro da Favola&nbsp;LA CARICA DEI 101&nbsp;Codice promozionale: FMCDCTDF0127CV &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;",
+    "categories": [
+      {
+        "id": 10,
+        "name": "Assistere a uno spettacolo"
       }
     ]
   },
@@ -16544,6 +16572,20 @@
     "lng": 14.8364192,
     "url": "https://fondoambiente.it/luoghi/casa-florio-salumificio",
     "description": "Per Iscritti FAI riduzione del 10% per l&#39;acquisto di prodotti tipici presso Casa Florio a Montecilfone (CB) DESCRIZIONE CASA FLORIO &egrave; un&#39;azienda che produce e commercializza salumi tipici , senza conservanti, da oltre cinquant&#39;anni. Nasce a Montecilfone: un piccolo centro agricolo Molisano dove le uniche risorse sono l&#39;agricoltura e l&#39;allevamento. Situato in zona collinare ( dove nei giorni pi&ugrave; limpidi si possono ammirare anche le bellissime Isole Tremiti), ai margini di ottanta ettari di bosco, questo paese vanta un microclima e un&#39;aria pulita ideali per la produzione di gustose tradizioni gastronomiche locali , come i salumi, da sempre l&#39;obiettivo principale dell&#39;azienda. Gi&agrave; nel 1964 la famiglia FLORIO era conosciuta da tutti in paese per la vendita di carne locale che si procurava personalmente nelle masserie dei dintorni, macellava e vendeva in una piccola macelleria vicino casa dove produceva, anche se in modeste quantit&agrave;, ottimi salumi caserecci. Con il passare degli anni la macelleria &egrave; stata sostituita da un punto vendita pi&ugrave; grande seguito poi da un altro nella vicina Termoli ma le dimensioni non erano pi&ugrave; adatte a soddisfare la domanda sempre pi&ugrave; crescente di salumi tipici locali: si rese necessario realizzare un laboratorio pi&ugrave; funzionale e moderno, a gestione familiare, solo per la lavorazione del maiale, senza per&ograve; tralasciare la tradizione di famiglia. L&#39;iniziativa port&ograve; rapidamente i suoi frutti ed inizi&ograve; cos&igrave; l&#39;espansione oltre i confini del mercato locale e nazionale, premiando la costante filosofia di qualit&agrave; di &quot;CASA FLORIO&quot;.",
+    "categories": [
+      {
+        "id": 13,
+        "name": "Comprare prodotti tipici"
+      }
+    ]
+  },
+  {
+    "id": 118956,
+    "title": "VIGNA DELLA CAVA",
+    "lat": 43.5233,
+    "lng": 13.49449,
+    "url": "https://fondoambiente.it/luoghi/vigna-della-cava",
+    "description": "Per Iscritti FAI riduzione del 10% l'acquisto di prodotti alla Vigna della Cava a OffagnaNel cuore delle dolci colline marchigiane, tra vigneti ordinati e paesaggi che raccontano una lunga tradizione agricola, Cava di Vigna rappresenta un&rsquo;autentica espressione del territorio di Offida, uno dei borghi pi&ugrave; affascinanti e rinomati delle Marche. Un luogo dove il vino nasce dall&rsquo;incontro tra natura, cultura e passione, offrendo ai visitatori un&rsquo;esperienza capace di raccontare l&rsquo;identit&agrave; pi&ugrave; autentica di questa terra. Circondata da un paesaggio di grande bellezza, la cantina valorizza le caratteristiche uniche del territorio offidano, celebre per la produzione di vini di qualit&agrave; e per una tradizione vitivinicola che affonda le proprie radici nei secoli. Qui la cura dei vigneti, il rispetto dei ritmi della natura e la costante ricerca dell&rsquo;eccellenza accompagnano ogni fase della produzione, dando vita a etichette che esprimono al meglio il carattere delle Marche. La visita a Cava di Vigna permette di conoscere da vicino il lavoro che si cela dietro ogni bottiglia, attraverso un percorso che conduce tra vigneti, spazi dedicati alla vinificazione e ambienti di affinamento. Un&rsquo;occasione per approfondire la conoscenza dei vitigni tipici del territorio e scoprire come tradizione e innovazione possano convivere armoniosamente nella creazione di vini capaci di raccontare una storia. Le degustazioni guidate consentono di vivere un&rsquo;esperienza sensoriale completa, esplorando profumi, aromi e sfumature che riflettono la ricchezza del terroir marchigiano. Ogni calice diventa cos&igrave; un viaggio attraverso il paesaggio, la cultura e le tradizioni di un territorio che ha nel vino una delle sue espressioni pi&ugrave; rappresentative. L&rsquo;accoglienza e la passione per la divulgazione rendono la visita particolarmente coinvolgente, permettendo agli ospiti di entrare in contatto con una realt&agrave; che pone al centro qualit&agrave;, autenticit&agrave; e legame con il territorio. Un&rsquo;esperienza ideale sia per gli appassionati di enologia sia per chi desidera scoprire il patrimonio culturale ed enogastronomico delle Marche attraverso una delle sue eccellenze pi&ugrave; significative. Tra borghi storici, panorami mozzafiato e sapori autentici, Cava di Vigna rappresenta una tappa imperdibile per chi visita Offida e desidera immergersi nella cultura del vino. Un luogo in cui la tradizione vitivinicola incontra l&rsquo;ospitalit&agrave;, trasformando ogni visita in un&rsquo;esperienza di scoperta, convivialit&agrave; e bellezza.",
     "categories": [
       {
         "id": 13,
@@ -22116,6 +22158,20 @@
     ]
   },
   {
+    "id": 122371,
+    "title": "DUNA VERDE",
+    "lat": 37.564846,
+    "lng": 12.6753332,
+    "url": "https://fondoambiente.it/luoghi/duna-verde",
+    "description": "Per iscritti FAI 13% di riduzione per l&#39;acquisto dei prodotti e per i servizi come workshop e degustazioni a Duna Verde DESCRIZIONE Duna Verde &egrave; un giardino botanico a Capo Granitola, sul litorale di Pozzitello, tra Mazara del Vallo e Tre Fontane. &Egrave; anche un progetto per recuperare e proteggere il territorio. L&#39;area &egrave; di circa 2 ettari, in una zona di dune costiere tutelata dal vincolo paesaggistico regionale. L&#39;azienda si ispira all&#39;idea di &quot;Benessere Mediterraneo&quot; e vuole riportare la macchia mediterranea sulle dune, per aumentarne la biodiversit&agrave; e la capacit&agrave; di resistere ai cambiamenti climatici. Punta anche su un&#39;ospitalit&agrave; responsabile, legata alla vita rurale, al buon cibo e alle relazioni. Prodotti e attivit&agrave;: Conoscenza: divulgazione sulle piante officinali, aromatiche e arbustive della macchia mediterranea e delle dune. Cura: esperienze e servizi per chi visita il giardino, dedicati a natura, benessere e mindfulness. Benessere: coltivazione di piante officinali, con cui l&#39;azienda realizza linee di prodotti fitoterapici e fitocosmetici.",
+    "categories": [
+      {
+        "id": 13,
+        "name": "Comprare prodotti tipici"
+      }
+    ]
+  },
+  {
     "id": 40369,
     "title": "CASTELLO DI BROLIO",
     "lat": 43.3817031,
@@ -23539,7 +23595,7 @@
     "lat": 43.1924301,
     "lng": 12.6103266,
     "url": "https://fondoambiente.it/luoghi/al-castello-di-giomici-hotel",
-    "description": "Per iscritti FAI riduzione del 15% per l&#39;acquisto di soggiorni e servizi presso il Castello di Giomici a Valfabbrica (PG) DESCRIZIONE Nel cuore dell&rsquo;Umbria, il Castello di Giomici &egrave; una fortezza medievale dell&rsquo;XI secolo, costruita la difesa della Valle del Chiascio dagli attacchi di Perugia e Assisi, nemici storici di Gubbio. Si trova sulla sommit&agrave; di una collina adiacente al Borgo. COSA OFFRE Completamente ristrutturato, il castello offre 9 splendide stanze per soggiorni esclusivi, in questa cornice di storia e natura.",
+    "description": "Per iscritti FAI riduzione del 10% per i soggiorni e servizi presso il Castello di Giomici a Valfabbrica (PG) La riduzione si applica solo sulle prenotazioni dirette con la struttura DESCRIZIONE Nel cuore dell&rsquo;Umbria, il Castello di Giomici &egrave; una fortezza medievale dell&rsquo;XI secolo, costruita la difesa della Valle del Chiascio dagli attacchi di Perugia e Assisi, nemici storici di Gubbio. Si trova sulla sommit&agrave; di una collina adiacente al Borgo. COSA OFFRE Completamente ristrutturato, il castello offre 9 splendide stanze per soggiorni esclusivi, in questa cornice di storia e natura.",
     "categories": [
       {
         "id": 9,
