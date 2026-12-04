@@ -31,7 +31,7 @@ module.exports = {
       adaptiveIcon: {
         foregroundImage: "./assets/images/android-icon-foreground.png"
       },
-      predictiveBackGestureEnabled: false,
+      predictiveBackGestureEnabled: true,
       fileSystemAuthority: "com.jack_up98.fainder.filesystem"
     },
 

@@ -14,7 +14,7 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { ErrorBoundary } from '@/components/error-boundary';
-import { colors } from '@/constants/theme';
+import { colors, fonts } from '@/constants/theme';
 import { CategoryProvider } from '@/contexts/CategoryContext';
 import { PlacesProvider } from '@/contexts/PlacesContext';
 
@@ -64,8 +64,21 @@ export default function RootLayout() {
       <PlacesProvider>
         <CategoryProvider>
           <ThemeProvider value={theme}>
-            <Stack>
+            <Stack
+              screenOptions={{
+                headerStyle: { backgroundColor: colors.white },
+                headerTintColor: colors.ink,
+                headerTitleAlign: 'center',
+                headerTitleStyle: { fontFamily: fonts.serifBold, fontSize: 20 },
+                headerBackButtonDisplayMode: 'minimal',
+                headerShadowVisible: true,
+                contentStyle: { backgroundColor: colors.page },
+              }}
+            >
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="luoghi/[kind]" options={{ title: 'Luoghi' }} />
+              <Stack.Screen name="statistiche" options={{ title: 'Statistiche' }} />
+              <Stack.Screen name="about" options={{ title: 'Informazioni' }} />
             </Stack>
             <StatusBar style="dark" />
           </ThemeProvider>

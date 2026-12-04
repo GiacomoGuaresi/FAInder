@@ -34,10 +34,12 @@ CI (`.github/workflows/ci.yml`) runs all of them on pull requests and on pushes 
 
 ```
 app/                 screens (Expo Router)
+  _layout.tsx          fonts, providers, root stack with themed headers
+  (tabs)/_layout.tsx   the two tabs (map, card), header and side menu
   (tabs)/index.tsx     map, search, filters, place sheet, check-in
-  (tabs)/explore.tsx   membership card
-  (tabs)/statistiche.tsx, luoghi-*.tsx, tutti-luoghi.tsx   statistics and lists
-  (tabs)/_layout.tsx   tabs and side menu
+  (tabs)/tessera.tsx   membership card
+  luoghi/[kind].tsx    lists (visitati, preferiti, non-interessati, altri), pushed from the menu
+  statistiche.tsx, about.tsx
 lib/                 logic without React: places state and lists, data loading, filters, visits, statistics, text helpers
 __tests__/           Jest tests for lib/
 contexts/            PlacesProvider (places + visited/favourites/not interested, persisted) and category filters

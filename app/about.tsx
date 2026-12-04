@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import React from 'react';
 import { Image, ImageSourcePropType, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -7,8 +6,6 @@ import { Image, ImageSourcePropType, ScrollView, StyleSheet, Text, TouchableOpac
 const logo: ImageSourcePropType = require('@/assets/images/LOGO.png');
 
 export default function AboutScreen() {
-  const router = useRouter();
-
   const openFaiWebsite = async () => {
     await WebBrowser.openBrowserAsync('https://www.fondoambiente.it/');
   };
@@ -19,15 +16,6 @@ export default function AboutScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.replace('/')} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#222" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>About</Text>
-        <View style={styles.placeholder} />
-      </View>
-
       {/* Content */}
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <View style={styles.logoContainer}>
