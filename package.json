@@ -1,6 +1,6 @@
 {
   "name": "fainder",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "FAInder è un'app mobile open source per esplorare i beni del Fondo Ambiente Italiano su mappa",
   "main": "expo-router/entry",
   "scripts": {
@@ -51,6 +51,7 @@
   },
   "devDependencies": {
     "@types/jest": "30.0.0",
+    "@types/node": "^22.20.7",
     "@types/react": "~19.3.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~58.0.4",

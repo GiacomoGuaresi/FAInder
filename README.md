@@ -16,17 +16,17 @@ FAInder is an Android/iOS app for FAI members and anyone curious about Italian h
 
 ## What it does
 
-- **Map** of all places around you, with search by town or address and filters by category.
-- **Place sheet** with a short description, a link to the official FAI page and directions in Google Maps.
+- **Map** of all places around you (native, clustered), with search by place name or address and filters by category.
+- **Place sheet** (bottom sheet) with the description, the visit date you can edit, a link to the official FAI page and directions in your maps app.
 - **Check-in**: mark a place as visited, favourite or not interesting; each state has its own marker colour and its own list.
 - **Membership card**: keep a photo or a PDF of your FAI card at hand: shoot it or pick it, crop it to card proportions, zoom it full screen (the screen stays on).
-- **Statistics**: visits per year, favourite categories and season.
+- **Statistics**: visits per year, favourite categories and seasons, most recent visits.
 
 Everything you mark stays on your phone. There is no account and no server.
 
 ## Status
 
-Version 1.0, developed and tested on Android. The same code can be built for iOS, but no iOS build is distributed. The statistics screen is the most recent part and the least polished.
+Version 2.0: a full UI/UX revamp on Expo SDK 58 following the FAI design language ([docs/DESIGN.md](docs/DESIGN.md)), with a native MapLibre map. Developed and tested on Android. The same code can be built for iOS, but no iOS build is distributed. The screenshots above are from version 1.0 and will be refreshed.
 
 ## Try it
 

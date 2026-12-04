@@ -21,6 +21,8 @@ The map is native MapLibre (`@maplibre/maplibre-react-native`, New Architecture 
 
 ## Checks
 
+Colours, fonts, spacing and radii come only from `constants/theme.ts` (see `docs/DESIGN.md`); `__tests__/theme-gate.test.ts` fails if a hex colour literal appears in `app/`, `components/` or `contexts/`.
+
 ```bash
 npm run lint         # ESLint (Expo config)
 npm run typecheck    # tsc --noEmit
