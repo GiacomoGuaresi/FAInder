@@ -19,7 +19,7 @@ FAInder is an Android/iOS app for FAI members and anyone curious about Italian h
 - **Map** of all places around you, with search by town or address and filters by category.
 - **Place sheet** with a short description, a link to the official FAI page and directions in Google Maps.
 - **Check-in**: mark a place as visited, favourite or not interesting; each state has its own marker colour and its own list.
-- **Membership card**: keep a PDF or a photo of your FAI card at hand.
+- **Membership card**: keep a photo or a PDF of your FAI card at hand: shoot it or pick it, crop it to card proportions, zoom it full screen (the screen stays on).
 - **Statistics**: visits per year, favourite categories and season.
 
 Everything you mark stays on your phone. There is no account and no server.

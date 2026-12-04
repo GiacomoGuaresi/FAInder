@@ -44,6 +44,7 @@ lib/                 logic without React: places state and lists, data loading, 
 __tests__/           Jest tests for lib/
 components/ui/       design primitives (Button, Chip, Card, SearchPill, ...) following docs/DESIGN.md
 components/map/      MapLibre map (PlacesMap), floating controls, category filter sheet and search results
+components/card/     membership card: pinch-zoom image, manual 86:54 cropper, upload sheet
 contexts/            shared state: places + user log, category filters, the single place bottom sheet
 components/, constants/   other UI building blocks and the theme tokens
 data/beni-fai.json   places shown by the app, regenerated every night
@@ -60,7 +61,7 @@ All in AsyncStorage:
 | `fai_favorites_places` | array of place ids |
 | `fai_not_interested_places` | array of place ids |
 | `fai_category_filters`, `fai_hidden_categories` | arrays of category ids |
-| `fai_card_pdf` | URI and MIME type of the membership card file |
+| `fai_card_pdf` | `{ "fileName": "tessera-<timestamp>.jpg", "mimeType": "image/jpeg", "kind": "image" }`: the file lives in the app's document directory (`Paths.document`). Older versions stored `{ uri, mimeType }` pointing into the cache; `lib/cardStorage.ts` migrates it on first load if the file still exists. |
 
 ## Building the APK
 

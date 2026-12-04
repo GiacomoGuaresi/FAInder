@@ -48,6 +48,14 @@ module.exports = {
       "expo-web-browser",
       "@react-native-community/datetimepicker",
       [
+        "expo-image-picker",
+        {
+          photosPermission: "FAInder accede alle foto per caricare l'immagine della tua tessera FAI.",
+          cameraPermission: "FAInder usa la fotocamera per fotografare la tua tessera FAI.",
+          microphonePermission: false
+        }
+      ],
+      [
         "expo-location",
         {
           locationWhenInUsePermission: "FAInder usa la posizione per centrare la mappa sui luoghi FAI vicini a te."
