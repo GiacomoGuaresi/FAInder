@@ -1,426 +1,171 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+
+import { BarRow, Section, StatNumber } from '@/components/stats';
+import { AppText, Card, Chip, EmptyState, Label, Screen, SectionGreen, Skeleton, Title } from '@/components/ui';
+import { colors, spacing } from '@/constants/theme';
+import { useCategoryContext } from '@/contexts/CategoryContext';
+import { usePlaceSheet } from '@/contexts/PlaceSheetContext';
+import { usePlaces } from '@/contexts/PlacesContext';
+import { formatVisitDate } from '@/lib/dates';
+import { filterVisiblePoints } from '@/lib/filters';
 import {
   computeCategoryStats,
   computeSeasonStats,
   countVisitsByYear,
   filterVisibleIds,
   filterVisibleVisits,
-  topCategories as pickTopCategories,
-  topPlacesByYear,
-  topSeason as pickTopSeason,
+  recentVisits,
+  type Season,
+  topCategories,
+  visitedShare,
+  visitYear,
+  yearsWithVisits,
 } from '@/lib/stats';
-import { filterVisiblePoints } from '@/lib/filters';
-import { useCategoryContext } from '@/contexts/CategoryContext';
-import { usePlaces } from '@/contexts/PlacesContext';
+import { decodeHtmlEntities } from '@/lib/text';
 
-
+const SEASONS: { name: Season; icon: 'flower-outline' | 'sunny-outline' | 'leaf-outline' | 'snow-outline' }[] = [
+  { name: 'Primavera', icon: 'flower-outline' },
+  { name: 'Estate', icon: 'sunny-outline' },
+  { name: 'Autunno', icon: 'leaf-outline' },
+  { name: 'Inverno', icon: 'snow-outline' },
+];
 
 export default function StatisticheScreen() {
-  const { places: faiPoints, hydrating: loading, visitedPlaces, user } = usePlaces();
-  const favoritesIds = user.favorites;
-  const notInterestedIds = user.notInterested;
+  const { places, hydrating, visitedPlaces, user } = usePlaces();
   const { hiddenCategories } = useCategoryContext();
+  const { openPlace } = usePlaceSheet();
+  const router = useRouter();
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
 
-  // Filtra i luoghi escludendo quelli delle categorie nascoste
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const visiblePoints = filterVisiblePoints(faiPoints, hiddenCategories);
-  const filteredVisitedPlaces = filterVisibleVisits(visitedPlaces, faiPoints, hiddenCategories);
-  const filteredFavoritesIds = filterVisibleIds(favoritesIds, faiPoints, hiddenCategories);
+  const now = useMemo(() => new Date(), []);
+  const visiblePoints = useMemo(() => filterVisiblePoints(places, hiddenCategories), [places, hiddenCategories]);
+  const visits = useMemo(() => filterVisibleVisits(visitedPlaces, places, hiddenCategories), [visitedPlaces, places, hiddenCategories]);
+  const favorites = useMemo(() => filterVisibleIds(user.favorites, places, hiddenCategories), [user.favorites, places, hiddenCategories]);
 
-  const visitsByYear = countVisitsByYear(filteredVisitedPlaces, now);
-  const categoryStats = computeCategoryStats(visiblePoints, filteredVisitedPlaces, filteredFavoritesIds, notInterestedIds);
-  const getTopPlacesByYear = (year: number, limit: number = 3) =>
-    topPlacesByYear(filteredVisitedPlaces, faiPoints, year, now, limit);
-  const seasonStats = computeSeasonStats(filteredVisitedPlaces, now);
-  const topSeason = pickTopSeason(seasonStats);
+  const visitsByYear = useMemo(() => countVisitsByYear(visits, now), [visits, now]);
+  const years = useMemo(() => yearsWithVisits(visitsByYear), [visitsByYear]);
+  const yearVisits = useMemo(
+    () => (selectedYear === null ? visits : visits.filter(visit => visitYear(visit, now) === selectedYear)),
+    [visits, selectedYear, now]
+  );
+  const categories = useMemo(
+    () => topCategories(computeCategoryStats(visiblePoints, yearVisits, favorites, user.notInterested), 5).filter(([, s]) => s.visited > 0),
+    [visiblePoints, yearVisits, favorites, user.notInterested]
+  );
+  const seasons = useMemo(() => computeSeasonStats(yearVisits, now), [yearVisits, now]);
+  const recent = useMemo(() => recentVisits(yearVisits, places, 5), [yearVisits, places]);
 
-  if (loading) {
+  if (hydrating) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#fff" />
-        <Text style={styles.loadingText}>Preparando il tuo viaggio...</Text>
-      </View>
+      <Screen style={styles.skeletons}>
+        <Skeleton height={160} />
+        <Skeleton height={24} width="50%" />
+        <Skeleton height={14} />
+        <Skeleton height={14} />
+      </Screen>
     );
   }
 
-  const totalVisits = filteredVisitedPlaces.length;
-  const totalFavorites = filteredFavoritesIds.size;
-  const topCategories = pickTopCategories(categoryStats, 3);
+  if (visits.length === 0) {
+    return (
+      <Screen>
+        <EmptyState
+          icon="stats-chart-outline"
+          title="Il diario è ancora vuoto"
+          subtitle="Segna i luoghi che hai visitato: qui vedrai categorie, stagioni e anni delle tue visite."
+          action={{ label: 'Vai alla mappa', icon: 'map-outline', onPress: () => router.navigate('/(tabs)') }}
+        />
+      </Screen>
+    );
+  }
+
+  const maxCategory = categories[0]?.[1].visited ?? 0;
+  const maxSeason = Math.max(...SEASONS.map(season => seasons[season.name]));
+  const maxYear = Math.max(...years.map(year => visitsByYear[year]));
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>Il tuo {currentYear}</Text>
-          <Text style={styles.headerSubtitle}>Un anno di scoperte FAI</Text>
-        </View>
-
-        {/* Stats Cards */}
-        <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <Ionicons name="checkmark-circle" size={32} color="#4CAF50" />
-            <Text style={styles.statNumber}>{totalVisits}</Text>
-            <Text style={styles.statLabel}>Luoghi visitati</Text>
+    <Screen>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <SectionGreen title="Il tuo diario FAI">
+          <View style={styles.numbers}>
+            <StatNumber value={visits.length} label="Visitati" />
+            <StatNumber value={favorites.size} label="Preferiti" />
+            <StatNumber value={`${visitedShare(visits.length, visiblePoints.length)}%`} label="dei beni" />
           </View>
-          
-          <View style={styles.statCard}>
-            <Ionicons name="star" size={32} color="#FFD700" />
-            <Text style={styles.statNumber}>{totalFavorites}</Text>
-            <Text style={styles.statLabel}>Preferiti</Text>
-          </View>
-        </View>
+        </SectionGreen>
 
-        {/* Top Categories */}
-        {topCategories.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Le tue categorie preferite</Text>
-            {topCategories.map(([category, stats], index) => (
-              <View key={category} style={styles.categoryCard}>
-                <View style={styles.categoryHeader}>
-                  <Text style={styles.categoryRank}>#{index + 1}</Text>
-                  <Text style={styles.categoryName}>{category}</Text>
-                  <Text style={styles.categoryCount}>{stats.visited} visite</Text>
-                </View>
-                <View style={styles.categoryBar}>
-                  <View style={[
-                    styles.categoryBarFill, 
-                    { width: `${Math.min((stats.visited / Math.max(...topCategories.map(([,s]) => s.visited))) * 100, 100)}%` }
-                  ]} />
-                </View>
-              </View>
-            ))}
-          </View>
-        )}
-
-        {/* Season Stats */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>La tua stagione preferita</Text>
-          <View style={styles.seasonCard}>
-            <Text style={styles.seasonEmoji}>
-              {topSeason === 'Primavera' ? '🌸' : topSeason === 'Estate' ? '☀️' : topSeason === 'Autunno' ? '🍂' : '❄️'}
-            </Text>
-            <Text style={styles.seasonName}>{topSeason}</Text>
-            <Text style={styles.seasonCount}>{seasonStats[topSeason as keyof typeof seasonStats]} visite</Text>
-          </View>
-        </View>
-
-        {/* Year by Year */}
-        {Object.keys(visitsByYear).length > 1 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Il tuo viaggio nel tempo</Text>
-            {Object.entries(visitsByYear)
-              .sort(([a], [b]) => b.localeCompare(a))
-              .map(([year, count]) => (
-                <View key={year} style={styles.yearCard}>
-                  <Text style={styles.yearText}>{year}</Text>
-                  <Text style={styles.yearCount}>{count} luoghi</Text>
-                </View>
+        <View style={styles.body}>
+          {years.length > 1 ? (
+            <View style={styles.years} accessibilityRole="tablist">
+              <Chip label="Tutti gli anni" selected={selectedYear === null} onPress={() => setSelectedYear(null)} />
+              {years.map(year => (
+                <Chip key={year} label={String(year)} selected={selectedYear === year} onPress={() => setSelectedYear(year)} />
               ))}
-          </View>
-        )}
+            </View>
+          ) : null}
 
-        {/* Recent Top Places */}
-        {Object.keys(visitsByYear).length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>I tuoi luoghi del cuore</Text>
-            {Object.entries(visitsByYear)
-              .sort(([a], [b]) => b.localeCompare(a))
-              .slice(0, 2)
-              .map(([year]) => {
-                const topPlaces = getTopPlacesByYear(parseInt(year), 2);
+          {categories.length > 0 ? (
+            <Section title="Le categorie che visiti di più">
+              {categories.map(([name, stats]) => (
+                <BarRow key={name} label={name} value={stats.visited} max={maxCategory} />
+              ))}
+            </Section>
+          ) : null}
+
+          <Section title="Le tue stagioni">
+            {SEASONS.map(season => (
+              <BarRow key={season.name} label={season.name} icon={season.icon} value={seasons[season.name]} max={maxSeason} />
+            ))}
+          </Section>
+
+          {years.length > 1 && selectedYear === null ? (
+            <Section title="Anno per anno">
+              {years.map(year => (
+                <BarRow key={year} label={String(year)} value={visitsByYear[year]} max={maxYear} unit="luoghi" />
+              ))}
+            </Section>
+          ) : null}
+
+          {recent.length > 0 ? (
+            <Section title="Le visite più recenti">
+              {recent.map(({ point, visitDate }) => {
+                const date = formatVisitDate(visitDate);
                 return (
-                  <View key={year} style={styles.yearSection}>
-                    <Text style={styles.yearSectionTitle}>{year}</Text>
-                    {topPlaces.map((place, index) => {
-                      if (!place) return null;
-                      return (
-                        <View key={place.id} style={styles.placeCard}>
-                          <Text style={styles.placeRank}>{index + 1}</Text>
-                          <Text style={styles.placeName} numberOfLines={1}>
-                            {place.title.replace(/&#39;/g, "'").replace(/&quot;/g, '"')}
-                          </Text>
-                        </View>
-                      );
-                    })}
-                  </View>
+                  <Card key={point.id} onPress={() => openPlace(point.id, { fromList: true })} accessibilityLabel={decodeHtmlEntities(point.title)} style={styles.recentCard}>
+                    <View style={styles.recentText}>
+                      <Title variant="h3" numberOfLines={2}>
+                        {decodeHtmlEntities(point.title)}
+                      </Title>
+                      <Label variant="labelSmall" color={colors.green}>
+                        {date ? `Visitato il ${date}` : 'Visitato'}
+                      </Label>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+                  </Card>
                 );
               })}
-          </View>
-        )}
+            </Section>
+          ) : null}
 
-        {/* Fun Facts */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Curiosità</Text>
-          <View style={styles.factCard}>
-            <Ionicons name="time" size={24} color="#e74f30" />
-            <Text style={styles.factText}>
-              Hai visitato luoghi per {Object.keys(visitsByYear).length} {Object.keys(visitsByYear).length === 1 ? 'anno' : 'anni'}
-            </Text>
-          </View>
-          
-          {topCategories.length > 0 && (
-            <View style={styles.factCard}>
-              <Ionicons name="trophy" size={24} color="#e74f30" />
-              <Text style={styles.factText}>
-                La tua categoria top è "{topCategories[0][0]}" con {topCategories[0][1].visited} visite
-              </Text>
-            </View>
-          )}
-          
-          {totalVisits > 0 && (
-            <View style={styles.factCard}>
-              <Ionicons name="heart" size={24} color="#e74f30" />
-              <Text style={styles.factText}>
-                Hai segnato come preferiti {totalFavorites} luoghi
-              </Text>
-            </View>
-          )}
-        </View>
-
-        {/* Footer */}
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Continua a esplorare i tesori d'Italia!</Text>
-          <Ionicons name="map" size={32} color="#fff" />
+          <AppText variant="caption" color={colors.muted} style={styles.footer}>
+            Le statistiche contano solo i luoghi ancora presenti nei dati FAI.
+          </AppText>
         </View>
       </ScrollView>
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#e74f30',
-  },
-  loadingText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-    marginTop: 16,
-  },
-  content: {
-    flex: 1,
-    padding: 20,
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 40,
-    marginTop: 20,
-    backgroundColor: '#e74f30',
-    paddingVertical: 30,
-    borderRadius: 16,
-    marginHorizontal: 20,
-  },
-  headerTitle: {
-    fontSize: 48,
-    fontWeight: 'bold',
-    color: '#fff',
-    textAlign: 'center',
-  },
-  headerSubtitle: {
-    fontSize: 18,
-    color: '#fff',
-    opacity: 0.9,
-    marginTop: 8,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginBottom: 40,
-  },
-  statCard: {
-    alignItems: 'center',
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 20,
-    minWidth: 120,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  statNumber: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    color: '#e74f30',
-    marginVertical: 8,
-  },
-  statLabel: {
-    fontSize: 14,
-    color: '#333',
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-  section: {
-    marginBottom: 32,
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 16,
-  },
-  categoryCard: {
-    marginBottom: 12,
-  },
-  categoryHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  categoryRank: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#e74f30',
-    marginRight: 12,
-    minWidth: 30,
-  },
-  categoryName: {
-    fontSize: 16,
-    color: '#333',
-    flex: 1,
-    fontWeight: '600',
-  },
-  categoryCount: {
-    fontSize: 14,
-    color: '#666',
-  },
-  categoryBar: {
-    height: 4,
-    backgroundColor: '#e0e0e0',
-    borderRadius: 2,
-  },
-  categoryBarFill: {
-    height: '100%',
-    backgroundColor: '#e74f30',
-    borderRadius: 2,
-  },
-  seasonCard: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 24,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  seasonEmoji: {
-    fontSize: 48,
-    marginBottom: 8,
-  },
-  seasonName: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 4,
-  },
-  seasonCount: {
-    fontSize: 16,
-    color: '#666',
-  },
-  yearCard: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  yearText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-  },
-  yearCount: {
-    fontSize: 16,
-    color: '#e74f30',
-    fontWeight: '600',
-  },
-  yearSection: {
-    marginBottom: 20,
-  },
-  yearSectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 12,
-  },
-  placeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  placeRank: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#e74f30',
-    marginRight: 12,
-    minWidth: 20,
-  },
-  placeName: {
-    fontSize: 14,
-    color: '#333',
-    flex: 1,
-  },
-  factCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  factText: {
-    fontSize: 14,
-    color: '#333',
-    marginLeft: 12,
-    flex: 1,
-  },
-  footer: {
-    alignItems: 'center',
-    marginTop: 40,
-    marginBottom: 40,
-    backgroundColor: '#e74f30',
-    paddingVertical: 20,
-    borderRadius: 16,
-    marginHorizontal: 20,
-  },
-  footerText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#fff',
-    textAlign: 'center',
-    marginBottom: 16,
-  },
+  content: { paddingBottom: spacing.xxl },
+  skeletons: { padding: spacing.m, gap: spacing.m },
+  numbers: { flexDirection: 'row', justifyContent: 'center', gap: spacing.l, flexWrap: 'wrap' },
+  body: { padding: spacing.m, gap: spacing.xl },
+  years: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, justifyContent: 'center' },
+  recentCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
+  recentText: { flex: 1, gap: spacing.xs },
+  footer: { textAlign: 'center' },
 });

@@ -124,3 +124,31 @@ export const computeSeasonStats = (visits: VisitedPlace[], now: Date): Record<Se
 /** A parità vince la stagione che viene dopo nell'ordine Primavera → Inverno. */
 export const topSeason = (stats: Record<Season, number>): Season =>
   (Object.entries(stats) as [Season, number][]).reduce((a, b) => (a[1] > b[1] ? a : b))[0];
+
+/** Visite più recenti, data decrescente; quelle senza data vanno in fondo. Solo luoghi ancora nei dati. */
+export const recentVisits = (
+  visits: VisitedPlace[],
+  points: FaiPoint[],
+  limit: number = 5
+): { point: FaiPoint; visitDate: string }[] => {
+  const byId = new Map(points.map(point => [point.id, point]));
+  const time = (visit: VisitedPlace) => {
+    const t = visit.visitDate ? new Date(visit.visitDate).getTime() : NaN;
+    return Number.isNaN(t) ? -Infinity : t;
+  };
+  return visits
+    .filter(visit => byId.has(visit.id))
+    .sort((a, b) => time(b) - time(a))
+    .slice(0, limit)
+    .map(visit => ({ point: byId.get(visit.id)!, visitDate: visit.visitDate }));
+};
+
+/** Percentuale intera dei luoghi visitati sul totale (0 se non ci sono luoghi). */
+export const visitedShare = (visited: number, total: number): number =>
+  total > 0 ? Math.round((visited / total) * 100) : 0;
+
+/** Anni con almeno una visita, dal più recente. */
+export const yearsWithVisits = (visitsByYear: Record<number, number>): number[] =>
+  Object.keys(visitsByYear)
+    .map(Number)
+    .sort((a, b) => b - a);
