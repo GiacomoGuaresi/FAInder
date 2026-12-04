@@ -46,7 +46,7 @@ More in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 ## How it is built
 
 - **App**: React Native with Expo (SDK 58) and Expo Router, in TypeScript.
-- **Map**: Leaflet with OpenStreetMap tiles inside a WebView; the app and the map exchange messages to update markers without reloading. Address search uses Nominatim. No API keys.
+- **Map**: native MapLibre (`@maplibre/maplibre-react-native`) with OpenFreeMap vector tiles (OpenMapTiles + OpenStreetMap data); places are a clustered GeoJSON source and their status (visited, favourite…) is updated through feature-state, so a check-in never reloads the map. Address search uses Nominatim. No API keys.
 - **Storage**: AsyncStorage for visits, favourites, filters and the membership card.
 - **Data**: a Python script reads two public FAI endpoints and writes `data/beni-fai.json`; a GitHub Action runs it every night and commits the file when it changes. The app downloads the file from this repository and falls back to the bundled copy when offline.
 - **Tests**: the logic for filters, visits and statistics lives in `lib/` and is covered by Jest; the data script is covered by pytest. CI runs lint, type check and tests on every pull request.

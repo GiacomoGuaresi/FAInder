@@ -47,6 +47,21 @@ module.exports = {
       "expo-status-bar",
       "expo-web-browser",
       [
+        "expo-location",
+        {
+          locationWhenInUsePermission: "FAInder usa la posizione per centrare la mappa sui luoghi FAI vicini a te."
+        }
+      ],
+      [
+        "@maplibre/maplibre-react-native",
+        {
+          android: {
+            nativeVariant: "opengl",
+            locationEngine: "default"
+          }
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           image: "./assets/images/splash-icon.png",

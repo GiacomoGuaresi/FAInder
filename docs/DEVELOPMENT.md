@@ -17,7 +17,7 @@ npm run android    # build and run on an Android device or emulator
 npm run ios        # build and run on an iOS simulator
 ```
 
-The map runs in a WebView and the app uses native modules, so use a development build (`npm run android` / `npm run ios`). The web target (`npm run web`) is not maintained.
+The map is native MapLibre (`@maplibre/maplibre-react-native`, New Architecture only, configured through its config plugin in `app.config.js`), so the app does not run in Expo Go: use a development build (`npm run android` / `npm run ios`) after `npx expo prebuild --clean`. The map style URL lives in `lib/constants.ts` (`MAP_STYLE_URL`, OpenFreeMap). The web target (`npm run web`) is not maintained.
 
 ## Checks
 
@@ -40,10 +40,11 @@ app/                 screens (Expo Router)
   (tabs)/tessera.tsx   membership card
   luoghi/[kind].tsx    lists (visitati, preferiti, non-interessati, altri), pushed from the menu
   statistiche.tsx, about.tsx
-lib/                 logic without React: places state and lists, data loading, filters, visits, statistics, text helpers
+lib/                 logic without React: places state and lists, data loading, GeoJSON for the map, filters, visits, statistics, text helpers
 __tests__/           Jest tests for lib/
 contexts/            PlacesProvider (places + visited/favourites/not interested, persisted) and category filters
 components/ui/       design primitives (Button, Chip, Card, SearchPill, ...) following docs/DESIGN.md
+components/map/      MapLibre map (PlacesMap), floating controls and the category filter
 components/, constants/   other UI building blocks and the theme tokens
 data/beni-fai.json   places shown by the app, regenerated every night
 scripts/             data script, its tests, local build script

@@ -100,19 +100,19 @@ export default function AboutScreen() {
           <View style={styles.techList}>
             <View style={styles.techItem}>
               <Ionicons name="map" size={16} color="#e74f30" style={styles.techIcon} />
-              <Text style={styles.techText}>Leaflet.js - Mappa interattiva</Text>
+              <Text style={styles.techText}>MapLibre - Mappa nativa</Text>
             </View>
             <View style={styles.techItem}>
               <Ionicons name="layers" size={16} color="#e74f30" style={styles.techIcon} />
-              <Text style={styles.techText}>OpenStreetMap - Mappe libere</Text>
+              <Text style={styles.techText}>OpenStreetMap - Dati cartografici liberi</Text>
             </View>
             <View style={styles.techItem}>
               <Ionicons name="grid" size={16} color="#e74f30" style={styles.techIcon} />
-              <Text style={styles.techText}>CartoDB - Tile server</Text>
+              <Text style={styles.techText}>OpenFreeMap e OpenMapTiles - Tile vettoriali</Text>
             </View>
             <View style={styles.techItem}>
               <Ionicons name="git-branch" size={16} color="#e74f30" style={styles.techIcon} />
-              <Text style={styles.techText}>MarkerCluster - Clustering marker</Text>
+              <Text style={styles.techText}>Nominatim - Ricerca indirizzi</Text>
             </View>
             <View style={styles.techItem}>
               <Ionicons name="phone-portrait" size={16} color="#e74f30" style={styles.techIcon} />
@@ -130,7 +130,7 @@ export default function AboutScreen() {
           <Text style={styles.sectionText}>
             Un ringraziamento speciale a OpenStreetMap e alla community di contributori 
             che rendono disponibili mappe libere e aperte a tutti. Grazie anche agli sviluppatori 
-            di Leaflet.js e delle librerie open source che rendono possibile questo progetto.
+            di MapLibre, OpenFreeMap e delle librerie open source che rendono possibile questo progetto.
           </Text>
         </View>
 

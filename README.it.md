@@ -46,7 +46,7 @@ Il resto è in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (in inglese).
 ## Com'è fatta
 
 - **App**: React Native con Expo (SDK 58) ed Expo Router, in TypeScript.
-- **Mappa**: Leaflet con le mappe di OpenStreetMap dentro una WebView; app e mappa si scambiano messaggi per aggiornare i segnaposto senza ricaricare. La ricerca degli indirizzi usa Nominatim. Nessuna chiave API.
+- **Mappa**: MapLibre nativo (`@maplibre/maplibre-react-native`) con le tile vettoriali di OpenFreeMap (OpenMapTiles + dati OpenStreetMap); i luoghi sono una source GeoJSON con cluster e il loro stato (visitato, preferito…) si aggiorna via feature-state, quindi un check-in non ricarica mai la mappa. La ricerca degli indirizzi usa Nominatim. Nessuna chiave API.
 - **Archiviazione**: AsyncStorage per visite, preferiti, filtri e tessera.
 - **Dati**: uno script Python legge due endpoint pubblici del FAI e scrive `data/beni-fai.json`; una GitHub Action lo esegue ogni notte e salva il file quando cambia. L'app scarica il file da questo repository e, senza rete, usa la copia inclusa.
 - **Test**: la logica di filtri, visite e statistiche sta in `lib/` ed è coperta da Jest; lo script dei dati da pytest. La CI esegue lint, controllo dei tipi e test a ogni pull request.
