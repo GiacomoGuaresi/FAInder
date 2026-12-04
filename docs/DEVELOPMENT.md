@@ -42,9 +42,9 @@ app/                 screens (Expo Router)
   statistiche.tsx, about.tsx
 lib/                 logic without React: places state and lists, data loading, GeoJSON for the map, filters, visits, statistics, text helpers
 __tests__/           Jest tests for lib/
-contexts/            PlacesProvider (places + visited/favourites/not interested, persisted) and category filters
 components/ui/       design primitives (Button, Chip, Card, SearchPill, ...) following docs/DESIGN.md
-components/map/      MapLibre map (PlacesMap), floating controls and the category filter
+components/map/      MapLibre map (PlacesMap), floating controls, category filter sheet and search results
+contexts/            shared state: places + user log, category filters, the single place bottom sheet
 components/, constants/   other UI building blocks and the theme tokens
 data/beni-fai.json   places shown by the app, regenerated every night
 scripts/             data script, its tests, local build script

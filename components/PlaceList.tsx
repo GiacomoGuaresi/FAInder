@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as WebBrowser from 'expo-web-browser';
 import { type ComponentProps, useCallback } from 'react';
-import { Alert, FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
 import { AppText, Card, EmptyState, Label, Screen, Skeleton, Title } from '@/components/ui';
 import { colors, spacing, statusColors } from '@/constants/theme';
+import { usePlaceSheet } from '@/contexts/PlaceSheetContext';
 import { usePlaces } from '@/contexts/PlacesContext';
+import { formatVisitDate } from '@/lib/dates';
 import { ListKind } from '@/lib/places';
 import { decodeHtmlEntities, truncateText } from '@/lib/text';
 import { FaiPoint } from '@/lib/types';
@@ -58,34 +59,19 @@ const STATUS_COLOR: Record<ListKind, string> = {
   altri: statusColors.none,
 };
 
-const formatVisitDate = (iso: string): string | null => {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (isNaN(date.getTime())) return null;
-  return date.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
-};
-
-const openFaiWebsite = async (url: string) => {
-  try {
-    await WebBrowser.openBrowserAsync(url);
-  } catch (error) {
-    console.error('Error opening website:', error);
-    Alert.alert('Errore', 'Impossibile aprire il sito web');
-  }
-};
-
 export function PlaceList({ kind }: { kind: ListKind }) {
   const { listFor, hydrating, user } = usePlaces();
+  const { openPlace } = usePlaceSheet();
   const meta = LIST_META[kind];
   const items = listFor(kind);
 
   const renderItem = useCallback(
     ({ item }: { item: FaiPoint }) => {
       const category = item.categories?.[0]?.name;
-      const visitDate = kind === 'visitati' ? formatVisitDate(user.visited.get(item.id) ?? '') : null;
+      const visitDate = kind === 'visitati' ? formatVisitDate(user.visited.get(item.id)) : null;
       const statusLabel = STATUS_LABEL[kind];
       return (
-        <Card onPress={() => openFaiWebsite(item.url)} accessibilityLabel={decodeHtmlEntities(item.title)} style={styles.card}>
+        <Card onPress={() => openPlace(item.id, { fromList: true })} accessibilityLabel={decodeHtmlEntities(item.title)} style={styles.card}>
           {category ? <Label variant="labelSmall">{category}</Label> : null}
           <Title variant="h3">{decodeHtmlEntities(item.title)}</Title>
           {item.description ? (
@@ -102,7 +88,7 @@ export function PlaceList({ kind }: { kind: ListKind }) {
         </Card>
       );
     },
-    [kind, user.visited]
+    [kind, user.visited, openPlace]
   );
 
   if (hydrating) {

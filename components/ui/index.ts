@@ -8,3 +8,5 @@ export { SearchPill } from './SearchPill';
 export { SectionGreen } from './SectionGreen';
 export { Skeleton } from './Skeleton';
 export { AppText, Label, Title } from './Typography';
+export { SheetBackdrop } from './SheetBackdrop';
+export { sheetStyles } from './sheetStyles';

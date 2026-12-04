@@ -11,11 +11,15 @@ import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-reanimated';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 import { ErrorBoundary } from '@/components/error-boundary';
 import { colors, fonts } from '@/constants/theme';
 import { CategoryProvider } from '@/contexts/CategoryContext';
+import { PlaceSheetProvider } from '@/contexts/PlaceSheetContext';
 import { PlacesProvider } from '@/contexts/PlacesContext';
 
 export const unstable_settings = {
@@ -60,30 +64,40 @@ export default function RootLayout() {
   }
 
   return (
-    <ErrorBoundary>
-      <PlacesProvider>
-        <CategoryProvider>
-          <ThemeProvider value={theme}>
-            <Stack
-              screenOptions={{
-                headerStyle: { backgroundColor: colors.white },
-                headerTintColor: colors.ink,
-                headerTitleAlign: 'center',
-                headerTitleStyle: { fontFamily: fonts.serifBold, fontSize: 20 },
-                headerBackButtonDisplayMode: 'minimal',
-                headerShadowVisible: true,
-                contentStyle: { backgroundColor: colors.page },
-              }}
-            >
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="luoghi/[kind]" options={{ title: 'Luoghi' }} />
-              <Stack.Screen name="statistiche" options={{ title: 'Statistiche' }} />
-              <Stack.Screen name="about" options={{ title: 'Informazioni' }} />
-            </Stack>
-            <StatusBar style="dark" />
-          </ThemeProvider>
-        </CategoryProvider>
-      </PlacesProvider>
-    </ErrorBoundary>
+    <GestureHandlerRootView style={styles.root}>
+      <ErrorBoundary>
+        <PlacesProvider>
+          <CategoryProvider>
+            <ThemeProvider value={theme}>
+              <BottomSheetModalProvider>
+                <PlaceSheetProvider>
+                  <Stack
+                    screenOptions={{
+                      headerStyle: { backgroundColor: colors.white },
+                      headerTintColor: colors.ink,
+                      headerTitleAlign: 'center',
+                      headerTitleStyle: { fontFamily: fonts.serifBold, fontSize: 20 },
+                      headerBackButtonDisplayMode: 'minimal',
+                      headerShadowVisible: true,
+                      contentStyle: { backgroundColor: colors.page },
+                    }}
+                  >
+                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                    <Stack.Screen name="luoghi/[kind]" options={{ title: 'Luoghi' }} />
+                    <Stack.Screen name="statistiche" options={{ title: 'Statistiche' }} />
+                    <Stack.Screen name="about" options={{ title: 'Informazioni' }} />
+                  </Stack>
+                  <StatusBar style="dark" />
+                </PlaceSheetProvider>
+              </BottomSheetModalProvider>
+            </ThemeProvider>
+          </CategoryProvider>
+        </PlacesProvider>
+      </ErrorBoundary>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

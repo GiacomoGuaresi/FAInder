@@ -1,7 +1,10 @@
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { useEffect, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Chip, IconButton } from '@/components/ui';
-import { colors, radius, spacing, typography } from '@/constants/theme';
+import { Button, Chip, SheetBackdrop, sheetStyles, Title } from '@/components/ui';
+import { colors, spacing } from '@/constants/theme';
 import { Category, CategoryId } from '@/lib/types';
 
 interface CategoryFilterSheetProps {
@@ -13,51 +16,52 @@ interface CategoryFilterSheetProps {
   onClose: () => void;
 }
 
-/** Filtro per categoria della mappa (Modal; diventa bottom sheet nella PR 5). */
+/** Filtro per categoria della mappa, come bottom sheet: chip in griglia, "Azzera" e "Applica". */
 export function CategoryFilterSheet({ visible, categories, selected, onToggle, onClear, onClose }: CategoryFilterSheetProps) {
+  const sheetRef = useRef<BottomSheetModal>(null);
+  const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    if (visible) sheetRef.current?.present();
+    else sheetRef.current?.dismiss();
+  }, [visible]);
+
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.overlay} accessibilityRole="button" accessibilityLabel="Chiudi" onPress={onClose}>
-        <Pressable style={styles.content} onPress={e => e.stopPropagation()}>
-          <View style={styles.topRow}>
-            <Text style={styles.title}>Filtra per categoria</Text>
-            <IconButton icon="close" accessibilityLabel="Chiudi" onPress={onClose} />
-          </View>
-          <ScrollView style={styles.list} contentContainerStyle={styles.chips} showsVerticalScrollIndicator={false}>
-            {categories.map(category => (
-              <Chip key={String(category.id)} label={category.name} selected={selected.has(category.id)} onPress={() => onToggle(category.id)} />
-            ))}
-          </ScrollView>
-          <View style={styles.footer}>
-            <Button label="Azzera" variant="link" disabled={selected.size === 0} onPress={onClear} />
-            <Button label="Applica" onPress={onClose} />
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <BottomSheetModal
+      ref={sheetRef}
+      snapPoints={['60%', '90%']}
+      enablePanDownToClose
+      backdropComponent={SheetBackdrop}
+      backgroundStyle={sheetStyles.background}
+      handleIndicatorStyle={sheetStyles.handle}
+      onDismiss={onClose}
+    >
+      <View style={styles.header}>
+        <Title variant="h2" accessibilityRole="header">
+          Filtra per categoria
+        </Title>
+      </View>
+      <BottomSheetScrollView contentContainerStyle={styles.chips}>
+        {categories.map(category => (
+          <Chip key={String(category.id)} label={category.name} selected={selected.has(category.id)} onPress={() => onToggle(category.id)} />
+        ))}
+      </BottomSheetScrollView>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.m }]}>
+        <Button label="Azzera" variant="link" disabled={selected.size === 0} onPress={onClear} />
+        <Button label="Applica" onPress={() => sheetRef.current?.dismiss()} />
+      </View>
+    </BottomSheetModal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', alignItems: 'center', padding: spacing.l },
-  content: {
-    backgroundColor: colors.white,
-    borderRadius: radius.sm,
-    padding: spacing.l,
-    width: '100%',
-    maxWidth: 360,
-    maxHeight: '85%',
-    gap: spacing.s,
-  },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginRight: -spacing.s },
-  title: { ...typography.h3, color: colors.ink },
-  list: { maxHeight: 360 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, paddingVertical: spacing.s },
+  header: { paddingHorizontal: spacing.l, paddingTop: spacing.s, paddingBottom: spacing.m },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, paddingHorizontal: spacing.l, paddingBottom: spacing.m },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: spacing.s,
+    paddingHorizontal: spacing.l,
     paddingTop: spacing.m,
     borderTopWidth: 1,
     borderTopColor: colors.lineSoft,
