@@ -31,7 +31,6 @@ module.exports = {
       adaptiveIcon: {
         foregroundImage: "./assets/images/android-icon-foreground.png"
       },
-      edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
       fileSystemAuthority: "com.jack_up98.fainder.filesystem"
     },
@@ -43,6 +42,10 @@ module.exports = {
 
     plugins: [
       "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser",
       [
         "expo-splash-screen",
         {

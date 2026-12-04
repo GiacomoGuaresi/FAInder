@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 20 or newer and npm
+- Node.js 22 or newer and npm
 - For running on a device: Android Studio (Android) or Xcode (iOS)
 - Python 3.11 or newer, only for the data script
 
@@ -41,7 +41,7 @@ app/                 screens (Expo Router)
 lib/                 logic without React: filters, visits, statistics, text helpers
 __tests__/           Jest tests for lib/
 contexts/            category filters shared between screens
-components/, hooks/, constants/   UI building blocks and theme
+components/, hooks/, constants/   UI building blocks and theme (tokens follow docs/DESIGN.md)
 data/beni-fai.json   places shown by the app, regenerated every night
 scripts/             data script, its tests, local build script
 ```

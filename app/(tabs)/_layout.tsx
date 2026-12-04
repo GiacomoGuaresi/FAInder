@@ -1,13 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Animated, Image, ImageSourcePropType, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useCategoryContext } from '../../contexts/CategoryContext';
 
 const logo: ImageSourcePropType = require('@/assets/images/LOGO.png');
 const faiFavicon: ImageSourcePropType = require('@/assets/images/fai-website-favicon.png'); // TODO: Download from fondoambiente.it
@@ -218,14 +215,12 @@ const styles = StyleSheet.create({
 });
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const router = useRouter();
-  const { availableCategories, selectedCategories, toggleCategory, clearCategories } = useCategoryContext();
   
   // Animation values
-  const sidebarTranslateX = useRef(new Animated.Value(-280)).current;
-  const overlayOpacity = useRef(new Animated.Value(0)).current;
+  const [sidebarTranslateX] = useState(() => new Animated.Value(-280));
+  const [overlayOpacity] = useState(() => new Animated.Value(0));
 
   const toggleSidebar = () => {
     const toValue = isSidebarOpen ? -280 : 0;
@@ -370,7 +365,6 @@ export default function TabLayout() {
       {/* Barra arancione */}
       <View style={styles.themeBar} />
       <Tabs
-        initialRouteName="index"
         screenOptions={{
           tabBarActiveTintColor: 'white',
           tabBarInactiveTintColor: '#e74f30',
@@ -396,14 +390,14 @@ export default function TabLayout() {
           name="index"
           options={{
             title: 'Mappa beni',
-            tabBarIcon: ({ color }) => <IconSymbol size={28} name="map.fill" color={color} />,
+            tabBarIcon: ({ color }) => <Ionicons size={28} name="map" color={color as string} />,
           }}
         />
         <Tabs.Screen
           name="explore"
           options={{
             title: 'Tessera FAI',
-            tabBarIcon: ({ color }) => <IconSymbol size={28} name="creditcard.fill" color={color} />,
+            tabBarIcon: ({ color }) => <Ionicons size={28} name="card" color={color as string} />,
           }}
         />
         <Tabs.Screen

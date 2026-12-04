@@ -328,12 +328,10 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
   const [notInterestedIds, setNotInterestedIds] = useState<Set<number>>(new Set());
   const [selectedPoint, setSelectedPoint] = useState<FaiPoint | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
-  const [showSearchResults, setShowSearchResults] = useState(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const { availableCategories, setAvailableCategories, selectedCategories, toggleCategory, clearCategories } = useCategoryContext();
-  const mapRef = useRef<WebView>(null);
+  const mapRef = useRef<WebView<object>>(null);
   // Date di visita per id: lo stato tiene solo gli id, le date servono a elenco e statistiche
   const visitDatesRef = useRef<Map<number, string>>(new Map());
 
@@ -383,7 +381,7 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
         setPointsLoading(false);
       }
     })();
-  }, []);
+  }, [setAvailableCategories]);
 
   useEffect(() => {
     (async () => {
@@ -501,7 +499,7 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
       
       return newSet;
     });
-  }, [faiPoints, visitedIds, notInterestedIds]);
+  }, [visitedIds, notInterestedIds]);
 
   const toggleNotInterested = useCallback(async (id: number) => {
     setNotInterestedIds((prev) => {
@@ -534,7 +532,7 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
       
       return newSet;
     });
-  }, [faiPoints, visitedIds, favoritesIds]);
+  }, [visitedIds, favoritesIds]);
 
   const openInBrowser = async (url: string) => {
     await WebBrowser.openBrowserAsync(url);
@@ -547,8 +545,6 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
 
   const searchLocation = async (query: string) => {
     if (!query.trim()) {
-      setSearchResults([]);
-      setShowSearchResults(false);
       return;
     }
 
@@ -570,24 +566,20 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
       const text = await response.text();
       
       if (!text || text.trim() === '') {
-        setSearchResults([]);
-        setShowSearchResults(true);
-        return;
+          return;
       }
       
       try {
         const data: SearchResult[] = JSON.parse(text);
-        setSearchResults(data);
-        setShowSearchResults(true);
+        // Zoom automatico sul primo risultato
+        if (data.length > 0) {
+          handleSearchResultPress(data[0]);
+        }
       } catch (parseError) {
         console.error('JSON parse error:', parseError, 'Response text:', text);
-        setSearchResults([]);
-        setShowSearchResults(true);
-      }
+        }
     } catch (error) {
       console.error('Error searching location:', error);
-      setSearchResults([]);
-      setShowSearchResults(true);
     } finally {
       setSearchLoading(false);
     }
@@ -606,7 +598,6 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
       }));
     }
     
-    setShowSearchResults(false);
     setSearchQuery(result.display_name);
   };
 
@@ -656,13 +647,6 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
     }
   }, [visitedIds, favoritesIds, notInterestedIds]);
 
-  // Auto-zoom to first search result
-  useEffect(() => {
-    if (searchResults.length > 0) {
-      handleSearchResultPress(searchResults[0]);
-    }
-  }, [searchResults]);
-
   if (locationLoading || pointsLoading) {
     return (
       <View style={styles.center}>
@@ -710,8 +694,7 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
                 style={styles.clearButton}
                 onPress={() => {
                   setSearchQuery('');
-                  setSearchResults([]);
-                }}
+                            }}
               >
                 <Ionicons name="close-circle" size={16} color="#222" />
               </TouchableOpacity>
@@ -720,7 +703,7 @@ export default function MapScreen({ onOpenFilterModal }: MapScreenProps = {}) {
         </View>
 
         <View style={styles.mapContainer}>
-          <WebView
+          <WebView<object>
             ref={mapRef}
             style={styles.map}
             source={{ html: generateMapHTML(getFilteredPoints(), visitedIds, favoritesIds, notInterestedIds, location || undefined) }}

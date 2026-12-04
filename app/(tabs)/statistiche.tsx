@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Dimensions, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { FAI_DATA_URL, FAVORITES_STORAGE_KEY, NOT_INTERESTED_STORAGE_KEY, VISITED_STORAGE_KEY } from '@/lib/constants';
 import {
   computeCategoryStats,
@@ -20,7 +20,6 @@ import { parseVisited } from '@/lib/visited';
 import { useCategoryContext } from '../../contexts/CategoryContext';
 
 
-const screenWidth = Dimensions.get('window').width;
 
 export default function StatisticheScreen() {
   const [loading, setLoading] = useState(true);

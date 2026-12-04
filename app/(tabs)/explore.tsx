@@ -1,6 +1,5 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as DocumentPicker from 'expo-document-picker';
@@ -15,23 +14,6 @@ export default function TesseraScreen() {
   const [mimeType, setMimeType] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showFullScreen, setShowFullScreen] = useState(false);
-
-  useEffect(() => {
-    loadSavedPdf();
-  }, []);
-
-  const loadSavedPdf = async () => {
-    try {
-      const savedData = await AsyncStorage.getItem(PDF_STORAGE_KEY);
-      if (savedData) {
-        const parsed = JSON.parse(savedData);
-        setPdfUri(parsed.uri);
-        setMimeType(parsed.mimeType);
-      }
-    } catch (error) {
-      console.error('Error loading saved PDF:', error);
-    }
-  };
 
   const pickDocument = async () => {
     try {
@@ -63,6 +45,21 @@ export default function TesseraScreen() {
     }
   };
 
+  useEffect(() => {
+    (async () => {
+      try {
+        const savedData = await AsyncStorage.getItem(PDF_STORAGE_KEY);
+        if (savedData) {
+          const parsed = JSON.parse(savedData);
+          setPdfUri(parsed.uri);
+          setMimeType(parsed.mimeType);
+        }
+      } catch (error) {
+        console.error('Error loading saved PDF:', error);
+      }
+    })();
+  }, []);
+
   const openPdf = () => {
     if (!pdfUri) return;
     
@@ -86,7 +83,7 @@ export default function TesseraScreen() {
       <ThemedView style={styles.contentContainer} lightColor="white" darkColor="white">
         {!pdfUri ? (
           <View style={styles.uploadContainer}>
-            <IconSymbol name="doc.badge.plus" size={64} color="#e74f30" style={styles.uploadIcon} />
+            <Ionicons name="document-attach-outline" size={64} color="#e74f30" style={styles.uploadIcon} />
             <ThemedText style={styles.uploadText}>
               Carica la tua tessera FAI
             </ThemedText>
@@ -126,7 +123,7 @@ export default function TesseraScreen() {
                 </View>
               ) : (
                 <>
-                  <IconSymbol name="doc.fill" size={64} color="#e74f30" style={styles.pdfIcon} />
+                  <Ionicons name="document" size={64} color="#e74f30" style={styles.pdfIcon} />
                   <ThemedText style={styles.pdfInfo}>
                     PDF caricato correttamente
                   </ThemedText>
