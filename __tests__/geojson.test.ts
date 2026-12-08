@@ -17,8 +17,13 @@ describe('toFeatureCollection', () => {
       type: 'Feature',
       id: 1,
       geometry: { type: 'Point', coordinates: [9.2, 45.5] },
-      properties: { id: 1, title: 'Villa' },
+      properties: { id: 1, title: 'Villa', status: 'none' },
     });
+  });
+
+  it('carries each place status for the marker image', () => {
+    const fc = toFeatureCollection(points, id => (id === 1 ? 'visited' : 'none'));
+    expect(fc.features[0].properties.status).toBe('visited');
   });
 
   it('returns an empty collection for no points', () => {

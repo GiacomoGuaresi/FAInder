@@ -13,7 +13,7 @@ import { type Ref, useCallback, useEffect, useImperativeHandle, useMemo, useRef,
 import type { ExpressionSpecification } from '@maplibre/maplibre-gl-style-spec';
 import { type NativeSyntheticEvent, StyleSheet } from 'react-native';
 
-import { colors, statusColors } from '@/constants/theme';
+import { colors } from '@/constants/theme';
 import { MAP_STYLE_URL } from '@/lib/constants';
 import { clusterIdOf, placeIdOf, toFeatureCollection } from '@/lib/geojson';
 import { FaiPoint, PlaceStatus } from '@/lib/types';
@@ -21,8 +21,6 @@ import { FaiPoint, PlaceStatus } from '@/lib/types';
 export interface PlacesMapProps {
   points: FaiPoint[];
   statusOf: (id: number) => PlaceStatus;
-  /** Chiave che cambia a ogni modifica dello stato utente: aggiorna i feature-state senza riserializzare i punti. */
-  statusVersion: unknown;
   initialCenter: { lat: number; lng: number };
   initialZoom?: number;
   onPlacePress: (id: number) => void;
@@ -37,43 +35,28 @@ export interface PlacesMapHandle {
 }
 
 const SOURCE_ID = 'places';
+const STATUS_EXPR: ExpressionSpecification = ['get', 'status'];
+
+/** Un'immagine già composta per stato (scripts/make_map_pin.py): due marker vicini si sovrappongono puliti. */
 const PIN_IMAGES = {
-  'fai-pin': { source: require('@/assets/images/map/fai-pin.png'), sdf: true },
-  'fai-pin-bg': require('@/assets/images/map/fai-pin-bg.png'),
+  'pin-none': require('@/assets/images/map/pin-none.png'),
+  'pin-visited': require('@/assets/images/map/pin-visited.png'),
+  'pin-favorite': require('@/assets/images/map/pin-favorite.png'),
+  'pin-notInterested': require('@/assets/images/map/pin-notInterested.png'),
 };
-const STATUS_EXPR: ExpressionSpecification = ['coalesce', ['feature-state', 'status'], 'none'];
 
 /**
- * Mappa nativa dei luoghi FAI: cluster arancio, punti colorati per stato.
- * Lo stato di un luogo cambia via `setFeatureState`, quindi un check-in non
- * tocca né la camera né i dati della source.
+ * Mappa nativa dei luoghi FAI: cluster arancio e, per i singoli luoghi, il
+ * marchio FAI nel colore dello stato. Lo stato sta nelle proprietà della
+ * source: un check-in aggiorna i dati, ma non tocca la camera.
  */
-export function PlacesMap({ points, statusOf, statusVersion, initialCenter, initialZoom = 12, onPlacePress, onMapPress, bottomInset = 0, ref }: PlacesMapProps) {
+export function PlacesMap({ points, statusOf, initialCenter, initialZoom = 12, onPlacePress, onMapPress, bottomInset = 0, ref }: PlacesMapProps) {
   const cameraRef = useRef<CameraRef>(null);
   const sourceRef = useRef<GeoJSONSourceRef>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
-  // Stato già applicato via feature-state a ogni luogo (assente = 'none'); il feature-state
-  // sopravvive ai cambi di `data`, quindi la mappa resta valida anche cambiando filtro.
-  const appliedStatus = useRef(new Map<number, PlaceStatus>());
 
-  // I dati dipendono solo dai punti filtrati: lo stato dei luoghi vive nel feature-state
-  const data = useMemo(() => toFeatureCollection(points), [points]);
-
-  // A ogni cambio di stato utente (o di dati) aggiorna solo le feature il cui stato è cambiato
-  useEffect(() => {
-    const source = sourceRef.current;
-    if (!mapLoaded || !source) return;
-    const applied = appliedStatus.current;
-    data.features.forEach(feature => {
-      const id = feature.properties.id;
-      const next = statusOf(id);
-      if ((applied.get(id) ?? 'none') === next) return;
-      source
-        .setFeatureState({ id }, { status: next })
-        .then(() => applied.set(id, next))
-        .catch(error => console.error('Error updating place state:', error));
-    });
-  }, [mapLoaded, statusOf, statusVersion, data]);
+  // statusOf cambia a ogni modifica dello stato utente: le proprietà si ricalcolano
+  const data = useMemo(() => toFeatureCollection(points, statusOf), [points, statusOf]);
 
   const handleSourcePress = useCallback(
     async (event: NativeSyntheticEvent<PressEventWithFeatures>) => {
@@ -169,42 +152,18 @@ export function PlacesMap({ points, statusOf, statusVersion, initialCenter, init
           }}
           paint={{ 'text-color': colors.white }}
         />
-        {/* Marchio FAI: sagoma bianca sotto, marchio SDF colorato per stato sopra */}
-        <Layer
-          id="points-bg"
-          type="symbol"
-          filter={['!', ['has', 'point_count']]}
-          layout={{ 'icon-image': 'fai-pin-bg', 'icon-allow-overlap': true, 'icon-ignore-placement': true }}
-          paint={{ 'icon-opacity': ['match', STATUS_EXPR, 'notInterested', 0.6, 1] }}
-        />
         <Layer
           id="points"
           type="symbol"
           filter={['!', ['has', 'point_count']]}
-          layout={{ 'icon-image': 'fai-pin', 'icon-allow-overlap': true, 'icon-ignore-placement': true }}
-          paint={{
-            'icon-color': ['match', STATUS_EXPR, 'visited', statusColors.visited, 'notInterested', statusColors.notInterested, statusColors.none],
-            'icon-opacity': ['match', STATUS_EXPR, 'notInterested', 0.6, 1],
-          }}
-        />
-        <Layer
-          id="favorite-star"
-          type="symbol"
-          filter={['!', ['has', 'point_count']]}
           layout={{
-            'text-field': '★',
-            'text-font': ['Noto Sans Bold'],
-            'text-size': 13,
-            'text-offset': [0.85, -0.85],
-            'text-allow-overlap': true,
-            'text-ignore-placement': true,
+            'icon-image': ['concat', 'pin-', STATUS_EXPR],
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+            // I luoghi già visitati o scartati restano sotto quelli da scoprire
+            'symbol-sort-key': ['match', STATUS_EXPR, 'notInterested', 0, 'visited', 1, 2],
           }}
-          paint={{
-            'text-color': colors.orange,
-            'text-halo-color': colors.white,
-            'text-halo-width': 2,
-            'text-opacity': ['match', STATUS_EXPR, 'favorite', 1, 0],
-          }}
+          paint={{ 'icon-opacity': ['match', STATUS_EXPR, 'notInterested', 0.6, 1] }}
         />
       </GeoJSONSource>
     </MapLibreMap>

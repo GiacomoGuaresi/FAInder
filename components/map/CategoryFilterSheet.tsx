@@ -1,5 +1,5 @@
 import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,7 +29,19 @@ export function CategoryFilterSheet({ visible, categories, selected, onToggle, o
     wasVisible.current = visible;
   }, [visible]);
 
-  useBackToClose(visible, onClose);
+  // Il tasto indietro segue lo stato reale della sheet (onChange), non solo la prop:
+  // se le due cose si disallineano, indietro chiude comunque la sheet invece di uscire dall'app
+  const [shown, setShown] = useState(false);
+  const close = useCallback(() => {
+    if (shown) sheetRef.current?.dismiss();
+    else onClose();
+  }, [shown, onClose]);
+  const handleDismiss = useCallback(() => {
+    setShown(false);
+    onClose();
+  }, [onClose]);
+
+  useBackToClose(visible || shown, close);
 
   return (
     <BottomSheetModal
@@ -41,7 +53,8 @@ export function CategoryFilterSheet({ visible, categories, selected, onToggle, o
       backdropComponent={SheetBackdrop}
       backgroundStyle={sheetStyles.background}
       handleIndicatorStyle={sheetStyles.handle}
-      onDismiss={onClose}
+      onChange={index => setShown(index >= 0)}
+      onDismiss={handleDismiss}
     >
       <View style={styles.header}>
         <Title variant="h2" accessibilityRole="header">

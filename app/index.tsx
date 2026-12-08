@@ -36,7 +36,7 @@ const getUserLocation = async (): Promise<LatLng | null> => {
 };
 
 export default function MapScreen() {
-  const { places, user, statusOf, placeById, availableCategories } = usePlaces();
+  const { places, statusOf, placeById, availableCategories } = usePlaces();
   const { selectedCategories, toggleCategory, clearCategories } = useCategoryContext();
   const { openPlace, closePlace, focusRequest, clearFocusRequest } = usePlaceSheet();
 
@@ -145,7 +145,6 @@ export default function MapScreen() {
               ref={mapRef}
               points={filteredPoints}
               statusOf={statusOf}
-              statusVersion={user}
               initialCenter={initialCenter}
               bottomInset={insets.bottom}
               onPlacePress={openPlace}

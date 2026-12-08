@@ -114,7 +114,7 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
   const version = Constants.expoConfig?.version ?? '';
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents={open ? 'auto' : 'none'}>
+    <View style={[StyleSheet.absoluteFill, styles.root]} pointerEvents={open ? 'auto' : 'none'}>
       <Animated.View style={[styles.backdrop, backdropStyle]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Chiudi il menu" onPress={onClose} style={StyleSheet.absoluteFill} />
       </Animated.View>
@@ -151,6 +151,11 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
 }
 
 const styles = StyleSheet.create({
+  // Sopra l'header della mappa, che su Android ha elevation 3: il menu lo copre tutto
+  root: {
+    zIndex: 10,
+    elevation: 10,
+  },
   backdrop: {
     position: 'absolute',
     top: 0,
