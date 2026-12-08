@@ -13,6 +13,8 @@ describe('searchAddress', () => {
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toContain('q=Milano');
     expect(url).toContain('countrycodes=it');
+    expect(url).toContain('viewbox=5.6,47.6,19.1,34.9');
+    expect(url).toContain('bounded=1');
     expect((init.headers as Record<string, string>)['User-Agent']).toMatch(/^FAInder\/2\.0\.0 \(\+https:\/\//);
   });
 

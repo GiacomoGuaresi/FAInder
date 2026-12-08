@@ -15,16 +15,12 @@ import { useCategoryContext } from '@/contexts/CategoryContext';
 import { usePlaceSheet } from '@/contexts/PlaceSheetContext';
 import { usePlaces } from '@/contexts/PlacesContext';
 import { DEFAULT_CENTER } from '@/lib/constants';
+import { isInItaly, ITALY_OVERVIEW, type LatLng, startView } from '@/lib/italy';
 import { filterBySelectedCategories } from '@/lib/filters';
 import { searchAddress } from '@/lib/nominatim';
 import { searchPlaces } from '@/lib/search';
 import { decodeHtmlEntities } from '@/lib/text';
 import { FaiPoint } from '@/lib/types';
-
-interface LatLng {
-  lat: number;
-  lng: number;
-}
 
 const PLACE_ZOOM = 15;
 
@@ -40,7 +36,7 @@ export default function MapScreen() {
   const { selectedCategories, toggleCategory, clearCategories } = useCategoryContext();
   const { openPlace, closePlace, focusRequest, clearFocusRequest } = usePlaceSheet();
 
-  const [initialCenter, setInitialCenter] = useState<LatLng | null>(null);
+  const [initialView, setInitialView] = useState<{ center: LatLng; zoom: number } | null>(null);
   const userLocation = useRef<LatLng | null>(null);
   const mapRef = useRef<PlacesMapHandle>(null);
 
@@ -60,13 +56,14 @@ export default function MapScreen() {
         const here = await getUserLocation();
         if (here) {
           userLocation.current = here;
-          if (!cancelled) setInitialCenter(here);
+          // Fuori dall'Italia si parte dalla vista d'insieme, non dal confine più vicino
+          if (!cancelled) setInitialView(startView(here, DEFAULT_CENTER));
           return;
         }
       } catch (error) {
         console.error('Error getting location:', error);
       }
-      if (!cancelled) setInitialCenter(DEFAULT_CENTER);
+      if (!cancelled) setInitialView(startView(null, DEFAULT_CENTER));
     })();
     return () => {
       cancelled = true;
@@ -75,11 +72,11 @@ export default function MapScreen() {
 
   // "Mostra sulla mappa" da una lista: centra il luogo (la mappa accoda il volo se non è ancora pronta)
   useEffect(() => {
-    if (!focusRequest || !initialCenter) return;
+    if (!focusRequest || !initialView) return;
     const place = placeById(focusRequest.id);
     if (place) mapRef.current?.flyTo(place, PLACE_ZOOM);
     clearFocusRequest();
-  }, [focusRequest, initialCenter, placeById, clearFocusRequest]);
+  }, [focusRequest, initialView, placeById, clearFocusRequest]);
 
   const filteredPoints = useMemo(() => filterBySelectedCategories(places, selectedCategories), [places, selectedCategories]);
 
@@ -129,7 +126,11 @@ export default function MapScreen() {
   const goToUser = async () => {
     try {
       if (!userLocation.current) userLocation.current = await getUserLocation();
-      if (userLocation.current) mapRef.current?.flyTo(userLocation.current, PLACE_ZOOM);
+      const here = userLocation.current;
+      if (!here) return;
+      // La camera non può uscire dall'Italia: da fuori si torna alla vista d'insieme
+      if (isInItaly(here)) mapRef.current?.flyTo(here, PLACE_ZOOM);
+      else mapRef.current?.flyTo(ITALY_OVERVIEW.center, ITALY_OVERVIEW.zoom);
     } catch (error) {
       console.error('Error getting location:', error);
     }
@@ -138,14 +139,15 @@ export default function MapScreen() {
   return (
     <View style={styles.screen}>
       <AppHeader onMenuPress={openMenu} />
-      {initialCenter ? (
+      {initialView ? (
         <ErrorBoundary>
           <View style={styles.container}>
             <PlacesMap
               ref={mapRef}
               points={filteredPoints}
               statusOf={statusOf}
-              initialCenter={initialCenter}
+              initialCenter={initialView.center}
+              initialZoom={initialView.zoom}
               bottomInset={insets.bottom}
               onPlacePress={openPlace}
               onMapPress={onMapPress}

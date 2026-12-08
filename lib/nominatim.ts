@@ -1,4 +1,5 @@
 import { GITHUB_URL } from './constants';
+import { ITALY_MAX_BOUNDS } from './italy';
 
 export interface AddressResult {
   displayName: string;
@@ -11,7 +12,7 @@ type Fetch = typeof fetch;
 const ENDPOINT = 'https://nominatim.openstreetmap.org/search';
 
 /**
- * Geocodifica un indirizzo con Nominatim (solo Italia, un risultato).
+ * Geocodifica un indirizzo con Nominatim (solo Italia: `countrycodes=it` e riquadro vincolante; un risultato).
  * Rispetta la policy d'uso: User-Agent identificativo, una richiesta per invio esplicito.
  */
 export const searchAddress = async (
@@ -21,7 +22,9 @@ export const searchAddress = async (
 ): Promise<AddressResult | null> => {
   const trimmed = query.trim();
   if (!trimmed) return null;
-  const url = `${ENDPOINT}?format=json&limit=1&countrycodes=it&q=${encodeURIComponent(trimmed)}`;
+  const [west, south, east, north] = ITALY_MAX_BOUNDS;
+  // Solo Italia: codice paese più riquadro di ricerca vincolante (bounded=1)
+  const url = `${ENDPOINT}?format=json&limit=1&countrycodes=it&viewbox=${west},${north},${east},${south}&bounded=1&q=${encodeURIComponent(trimmed)}`;
   const response = await fetchImpl(url, {
     headers: { 'User-Agent': `FAInder/${appVersion} (+${GITHUB_URL})`, Accept: 'application/json' },
   });

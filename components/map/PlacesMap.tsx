@@ -16,6 +16,7 @@ import { type NativeSyntheticEvent, StyleSheet } from 'react-native';
 import { colors } from '@/constants/theme';
 import { MAP_STYLE_URL } from '@/lib/constants';
 import { clusterIdOf, placeIdOf, toFeatureCollection } from '@/lib/geojson';
+import { ITALY_MAX_BOUNDS, MAP_MIN_ZOOM } from '@/lib/italy';
 import { FaiPoint, PlaceStatus } from '@/lib/types';
 
 export interface PlacesMapProps {
@@ -116,7 +117,12 @@ export function PlacesMap({ points, statusOf, initialCenter, initialZoom = 12, o
       onPress={onMapPress}
       onDidFinishLoadingMap={() => setMapLoaded(true)}
     >
-      <Camera ref={cameraRef} initialViewState={{ center: [initialCenter.lng, initialCenter.lat], zoom: initialZoom }} maxZoom={18} />
+      <Camera ref={cameraRef} initialViewState={{ center: [initialCenter.lng, initialCenter.lat], zoom: initialZoom }}
+        // Solo Italia: il centro resta nel riquadro attorno al paese, isole comprese
+        maxBounds={ITALY_MAX_BOUNDS}
+        minZoom={MAP_MIN_ZOOM}
+        maxZoom={18}
+      />
       <UserLocation />
       <Images images={PIN_IMAGES} />
       <GeoJSONSource
