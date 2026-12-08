@@ -15,6 +15,7 @@ import {
   computeCategoryStats,
   computeSeasonStats,
   countVisitsByYear,
+  formatShare,
   filterVisibleIds,
   filterVisibleVisits,
   recentVisits,
@@ -93,7 +94,7 @@ export default function StatisticheScreen() {
           <View style={styles.numbers}>
             <StatNumber value={visits.length} label="Visitati" />
             <StatNumber value={favorites.size} label="Preferiti" />
-            <StatNumber value={`${visitedShare(visits.length, visiblePoints.length)}%`} label="dei beni" />
+            <StatNumber value={formatShare(visitedShare(visits.length, visiblePoints.length))} label="dei beni" />
           </View>
         </SectionGreen>
 
@@ -124,7 +125,7 @@ export default function StatisticheScreen() {
           {years.length > 1 && selectedYear === null ? (
             <Section title="Anno per anno">
               {years.map(year => (
-                <BarRow key={year} label={String(year)} value={visitsByYear[year]} max={maxYear} unit="luoghi" />
+                <BarRow key={year} label={String(year)} value={visitsByYear[year]} max={maxYear} units={['luogo', 'luoghi']} />
               ))}
             </Section>
           ) : null}

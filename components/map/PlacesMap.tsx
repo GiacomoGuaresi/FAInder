@@ -96,9 +96,25 @@ export function PlacesMap({ points, statusOf, statusVersion, initialCenter, init
     [onPlacePress]
   );
 
+  // Un volo chiesto prima che la mappa sia pronta verrebbe ignorato: lo teniamo da parte
+  const pendingFly = useRef<{ center: [number, number]; zoom: number } | null>(null);
+
   useImperativeHandle(ref, () => ({
-    flyTo: (center, zoom = 15) => cameraRef.current?.flyTo({ center: [center.lng, center.lat], zoom, duration: 800 }),
+    flyTo: (center, zoom = 15) => {
+      const target = { center: [center.lng, center.lat] as [number, number], zoom };
+      if (!mapLoaded || !cameraRef.current) {
+        pendingFly.current = target;
+        return;
+      }
+      cameraRef.current.flyTo({ ...target, duration: 800 });
+    },
   }));
+
+  useEffect(() => {
+    if (!mapLoaded || !pendingFly.current) return;
+    cameraRef.current?.flyTo({ ...pendingFly.current, duration: 800 });
+    pendingFly.current = null;
+  }, [mapLoaded]);
 
   return (
     <MapLibreMap

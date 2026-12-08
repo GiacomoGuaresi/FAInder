@@ -11,6 +11,7 @@ import {
   topPlacesByYear,
   topSeason,
   UNCATEGORIZED,
+  formatShare,
   visitedShare,
   yearsWithVisits,
 } from '@/lib/stats';
@@ -135,8 +136,15 @@ describe('recentVisits / visitedShare / yearsWithVisits', () => {
 
   it('computes the visited share as a rounded percentage', () => {
     expect(visitedShare(0, 0)).toBe(0);
-    expect(visitedShare(1, 3)).toBe(33);
+    expect(visitedShare(1, 3)).toBe(33.3);
     expect(visitedShare(3, 3)).toBe(100);
+    expect(visitedShare(5, 1989)).toBe(0.3);
+  });
+
+  it('formats small shares with one decimal', () => {
+    expect(formatShare(0)).toBe('0%');
+    expect(formatShare(0.3)).toBe('0,3%');
+    expect(formatShare(33.3)).toBe('33%');
   });
 
   it('lists years from the most recent', () => {

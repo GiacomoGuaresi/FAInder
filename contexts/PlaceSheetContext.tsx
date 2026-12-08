@@ -5,7 +5,7 @@ import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PlaceSheet } from '@/components/PlaceSheet';
-import { SheetBackdrop, sheetStyles } from '@/components/ui';
+import { SheetBackdrop, sheetStyles, useBackToClose } from '@/components/ui';
 import { spacing } from '@/constants/theme';
 import { usePlaces } from '@/contexts/PlacesContext';
 
@@ -14,9 +14,18 @@ interface OpenOptions {
   fromList?: boolean;
 }
 
+/** Richiesta di centrare la mappa su un luogo ("Mostra sulla mappa" da una lista). */
+export interface FocusRequest {
+  id: number;
+  /** Cambia a ogni richiesta, così due richieste sullo stesso luogo non si confondono. */
+  nonce: number;
+}
+
 interface PlaceSheetContextType {
   openPlace: (id: number, options?: OpenOptions) => void;
   closePlace: () => void;
+  focusRequest: FocusRequest | null;
+  clearFocusRequest: () => void;
 }
 
 const PlaceSheetContext = createContext<PlaceSheetContextType | undefined>(undefined);
@@ -32,6 +41,8 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
   const [current, setCurrent] = useState<{ id: number; fromList: boolean } | null>(null);
+  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
+  const clearFocusRequest = useCallback(() => setFocusRequest(null), []);
 
   const openPlace = useCallback((id: number, options?: OpenOptions) => {
     setCurrent({ id, fromList: !!options?.fromList });
@@ -39,14 +50,20 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const closePlace = useCallback(() => sheetRef.current?.dismiss(), []);
+  useBackToClose(current !== null, closePlace);
 
+  // Torna alla mappa già montata (niente nuova istanza) e chiedile di centrare il luogo
   const showOnMap = useCallback(() => {
     if (!current) return;
     sheetRef.current?.dismiss();
-    router.navigate({ pathname: '/', params: { focusId: String(current.id) } });
+    setFocusRequest({ id: current.id, nonce: Date.now() });
+    if (router.canDismiss()) router.dismissAll();
   }, [current, router]);
 
-  const value = useMemo(() => ({ openPlace, closePlace }), [openPlace, closePlace]);
+  const value = useMemo(
+    () => ({ openPlace, closePlace, focusRequest, clearFocusRequest }),
+    [openPlace, closePlace, focusRequest, clearFocusRequest]
+  );
   const place = current ? placeById(current.id) : undefined;
 
   return (
@@ -63,7 +80,7 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
         onDismiss={() => setCurrent(null)}
       >
         <BottomSheetScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.l }}>
-          {place ? <PlaceSheet place={place} onShowOnMap={current?.fromList ? showOnMap : undefined} /> : null}
+          {place ? <PlaceSheet key={place.id} place={place} onShowOnMap={current?.fromList ? showOnMap : undefined} /> : null}
         </BottomSheetScrollView>
       </BottomSheetModal>
     </PlaceSheetContext.Provider>

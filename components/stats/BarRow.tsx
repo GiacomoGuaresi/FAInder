@@ -10,12 +10,14 @@ interface BarRowProps {
   value: number;
   /** Valore che corrisponde alla barra piena. */
   max: number;
-  unit?: string;
+  /** Unità al singolare e al plurale. */
+  units?: [string, string];
   icon?: ComponentProps<typeof Ionicons>['name'];
 }
 
 /** Riga con etichetta, valore e barra arancio da 4 px su grigio. */
-export function BarRow({ label, value, max, unit = 'visite', icon }: BarRowProps) {
+export function BarRow({ label, value, max, units = ['visita', 'visite'], icon }: BarRowProps) {
+  const unit = value === 1 ? units[0] : units[1];
   const ratio = max > 0 ? Math.min(value / max, 1) : 0;
   return (
     <View style={styles.row} accessibilityLabel={`${label}: ${value} ${unit}`}>

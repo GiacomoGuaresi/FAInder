@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Chip, SheetBackdrop, sheetStyles, Title } from '@/components/ui';
+import { Button, Chip, SheetBackdrop, sheetStyles, Title, useBackToClose } from '@/components/ui';
 import { colors, spacing } from '@/constants/theme';
 import { Category, CategoryId } from '@/lib/types';
 
@@ -21,15 +21,22 @@ export function CategoryFilterSheet({ visible, categories, selected, onToggle, o
   const sheetRef = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
 
+  const wasVisible = useRef(false);
+
   useEffect(() => {
     if (visible) sheetRef.current?.present();
-    else sheetRef.current?.dismiss();
+    else if (wasVisible.current) sheetRef.current?.dismiss();
+    wasVisible.current = visible;
   }, [visible]);
+
+  useBackToClose(visible, onClose);
 
   return (
     <BottomSheetModal
       ref={sheetRef}
       snapPoints={['60%', '90%']}
+      // Con snapPoints fissi il dimensionamento dinamico (default in v5) aggiunge un punto alto ~0 e la sheet non si vede
+      enableDynamicSizing={false}
       enablePanDownToClose
       backdropComponent={SheetBackdrop}
       backgroundStyle={sheetStyles.background}

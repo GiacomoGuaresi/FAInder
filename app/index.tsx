@@ -1,4 +1,3 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import Constants from 'expo-constants';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
@@ -39,9 +38,7 @@ const getUserLocation = async (): Promise<LatLng | null> => {
 export default function MapScreen() {
   const { places, user, statusOf, placeById, availableCategories } = usePlaces();
   const { selectedCategories, toggleCategory, clearCategories } = useCategoryContext();
-  const { openPlace, closePlace } = usePlaceSheet();
-  const router = useRouter();
-  const { focusId } = useLocalSearchParams<{ focusId?: string }>();
+  const { openPlace, closePlace, focusRequest, clearFocusRequest } = usePlaceSheet();
 
   const [initialCenter, setInitialCenter] = useState<LatLng | null>(null);
   const userLocation = useRef<LatLng | null>(null);
@@ -76,15 +73,13 @@ export default function MapScreen() {
     };
   }, []);
 
-  // "Mostra sulla mappa" da una lista: centra il luogo, apri la scheda e consuma il parametro
+  // "Mostra sulla mappa" da una lista: centra il luogo (la mappa accoda il volo se non è ancora pronta)
   useEffect(() => {
-    if (!focusId || !initialCenter) return;
-    const place = placeById(Number(focusId));
-    router.setParams({ focusId: undefined });
-    if (!place) return;
-    mapRef.current?.flyTo(place, PLACE_ZOOM);
-    openPlace(place.id);
-  }, [focusId, initialCenter, placeById, openPlace, router]);
+    if (!focusRequest || !initialCenter) return;
+    const place = placeById(focusRequest.id);
+    if (place) mapRef.current?.flyTo(place, PLACE_ZOOM);
+    clearFocusRequest();
+  }, [focusRequest, initialCenter, placeById, clearFocusRequest]);
 
   const filteredPoints = useMemo(() => filterBySelectedCategories(places, selectedCategories), [places, selectedCategories]);
 

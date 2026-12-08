@@ -18,6 +18,10 @@ interface PlaceSheetProps {
   onShowOnMap?: () => void;
 }
 
+/** Oltre questa lunghezza la descrizione parte compressa: le azioni devono restare a portata di pollice. */
+const LONG_DESCRIPTION = 280;
+const COLLAPSED_LINES = 5;
+
 const STATUS_LABEL = {
   visited: 'Visitato',
   favorite: 'Preferito',
@@ -31,6 +35,7 @@ const STATUS_LABEL = {
 export function PlaceSheet({ place, onShowOnMap }: PlaceSheetProps) {
   const { user, statusOf, toggleVisited, setVisitDate, toggleFavorite, toggleNotInterested } = usePlaces();
   const [showIosPicker, setShowIosPicker] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const status = statusOf(place.id);
   const isVisited = user.visited.has(place.id);
@@ -39,6 +44,8 @@ export function PlaceSheet({ place, onShowOnMap }: PlaceSheetProps) {
   const visitDate = formatVisitDate(user.visited.get(place.id));
   const title = decodeHtmlEntities(place.title);
   const category = place.categories?.map(c => c.name).join(' · ');
+  const description = place.description ? decodeHtmlEntities(place.description).trim() : '';
+  const isLong = description.length > LONG_DESCRIPTION;
 
   const onVisitedPress = () => {
     if (!isVisited) {
@@ -71,15 +78,6 @@ export function PlaceSheet({ place, onShowOnMap }: PlaceSheetProps) {
           {status === 'visited' && visitDate ? ` il ${visitDate}` : ''}
         </Label>
       ) : null}
-      {place.description ? (
-        <AppText variant="bodyLong" color={colors.ink}>
-          {decodeHtmlEntities(place.description)}
-        </AppText>
-      ) : (
-        <AppText variant="caption" color={colors.muted}>
-          Nessuna descrizione disponibile
-        </AppText>
-      )}
 
       <View style={styles.actions}>
         <Button
@@ -122,6 +120,21 @@ export function PlaceSheet({ place, onShowOnMap }: PlaceSheetProps) {
           {onShowOnMap ? <Button label="Mostra sulla mappa" variant="link" onPress={onShowOnMap} /> : null}
         </View>
       </View>
+
+      {description ? (
+        <View style={styles.description}>
+          <AppText variant="bodyLong" color={colors.ink} numberOfLines={expanded || !isLong ? undefined : COLLAPSED_LINES}>
+            {description}
+          </AppText>
+          {isLong ? (
+            <Button label={expanded ? 'Mostra meno' : 'Leggi tutto'} variant="link" onPress={() => setExpanded(value => !value)} />
+          ) : null}
+        </View>
+      ) : (
+        <AppText variant="caption" color={colors.muted} style={styles.description}>
+          Nessuna descrizione disponibile
+        </AppText>
+      )}
     </View>
   );
 }
@@ -134,7 +147,13 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: spacing.s,
+    marginTop: spacing.s,
+  },
+  description: {
     marginTop: spacing.m,
+    paddingTop: spacing.m,
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSoft,
   },
   chips: {
     flexDirection: 'row',

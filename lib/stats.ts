@@ -143,9 +143,13 @@ export const recentVisits = (
     .map(visit => ({ point: byId.get(visit.id)!, visitDate: visit.visitDate }));
 };
 
-/** Percentuale intera dei luoghi visitati sul totale (0 se non ci sono luoghi). */
+/** Percentuale dei luoghi visitati sul totale, con un decimale (0 se non ci sono luoghi). */
 export const visitedShare = (visited: number, total: number): number =>
-  total > 0 ? Math.round((visited / total) * 100) : 0;
+  total > 0 ? Math.round((visited / total) * 1000) / 10 : 0;
+
+/** "0,3%" sotto il 10%, "42%" sopra: con ~2000 luoghi le prime visite non devono sembrare zero. */
+export const formatShare = (share: number): string =>
+  `${share > 0 && share < 10 ? share.toFixed(1).replace('.', ',') : Math.round(share)}%`;
 
 /** Anni con almeno una visita, dal più recente. */
 export const yearsWithVisits = (visitsByYear: Record<number, number>): number[] =>
