@@ -23,7 +23,7 @@ import { PlaceSheetProvider } from '@/contexts/PlaceSheetContext';
 import { PlacesProvider } from '@/contexts/PlacesContext';
 
 export const unstable_settings = {
-  anchor: '(tabs)',
+  anchor: 'index',
 };
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -82,7 +82,7 @@ export default function RootLayout() {
                       contentStyle: { backgroundColor: colors.page },
                     }}
                   >
-                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                    <Stack.Screen name="index" options={{ headerShown: false }} />
                     <Stack.Screen name="luoghi/[kind]" options={{ title: 'Luoghi' }} />
                     <Stack.Screen name="statistiche" options={{ title: 'Statistiche' }} />
                     <Stack.Screen name="about" options={{ title: 'Informazioni' }} />

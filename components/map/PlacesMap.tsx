@@ -26,6 +26,8 @@ export interface PlacesMapProps {
   initialZoom?: number;
   onPlacePress: (id: number) => void;
   onMapPress?: () => void;
+  /** Spazio occupato dalla barra di navigazione di sistema. */
+  bottomInset?: number;
   ref?: Ref<PlacesMapHandle>;
 }
 
@@ -41,7 +43,7 @@ const STATUS_EXPR: ExpressionSpecification = ['coalesce', ['feature-state', 'sta
  * Lo stato di un luogo cambia via `setFeatureState`, quindi un check-in non
  * tocca né la camera né i dati della source.
  */
-export function PlacesMap({ points, statusOf, statusVersion, initialCenter, initialZoom = 12, onPlacePress, onMapPress, ref }: PlacesMapProps) {
+export function PlacesMap({ points, statusOf, statusVersion, initialCenter, initialZoom = 12, onPlacePress, onMapPress, bottomInset = 0, ref }: PlacesMapProps) {
   const cameraRef = useRef<CameraRef>(null);
   const sourceRef = useRef<GeoJSONSourceRef>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
@@ -103,7 +105,7 @@ export function PlacesMap({ points, statusOf, statusVersion, initialCenter, init
       style={styles.map}
       mapStyle={MAP_STYLE_URL}
       attribution
-      attributionPosition={{ bottom: 8, left: 8 }}
+      attributionPosition={{ bottom: 8 + bottomInset, left: 8 }}
       logo={false}
       compass={false}
       touchPitch={false}

@@ -19,7 +19,7 @@ FAInder è un'app Android/iOS per gli iscritti al FAI e per chi è curioso del p
 - **Mappa** dei luoghi intorno a te (nativa, con cluster), con ricerca per nome del luogo o indirizzo e filtri per categoria.
 - **Scheda del luogo** (bottom sheet) con la descrizione, la data della visita modificabile, il link alla pagina ufficiale FAI e le indicazioni nella tua app di mappe.
 - **Check-in**: segna un luogo come visitato, preferito o non interessante; ogni stato ha il suo colore sulla mappa e il suo elenco.
-- **Tessera**: tieni a portata di mano la foto o il PDF della tua tessera FAI: scattala o scegli il file, ritagliala in proporzione carta, ingrandiscila a schermo intero (lo schermo resta acceso).
+- **Tessera**: dal menu laterale apri al volo la tua tessera FAI in Google Wallet.
 - **Statistiche**: visite per anno, categorie e stagioni preferite, visite più recenti.
 
 Tutto quello che segni resta sul telefono. Non c'è account e non c'è server.
@@ -47,7 +47,7 @@ Il resto è in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (in inglese).
 
 - **App**: React Native con Expo (SDK 58) ed Expo Router, in TypeScript.
 - **Mappa**: MapLibre nativo (`@maplibre/maplibre-react-native`) con le tile vettoriali di OpenFreeMap (OpenMapTiles + dati OpenStreetMap); i luoghi sono una source GeoJSON con cluster e il loro stato (visitato, preferito…) si aggiorna via feature-state, quindi un check-in non ricarica mai la mappa. La ricerca degli indirizzi usa Nominatim. Nessuna chiave API.
-- **Archiviazione**: AsyncStorage per visite, preferiti, filtri e tessera.
+- **Archiviazione**: AsyncStorage per visite, preferiti e filtri.
 - **Dati**: uno script Python legge due endpoint pubblici del FAI e scrive `data/beni-fai.json`; una GitHub Action lo esegue ogni notte e salva il file quando cambia. L'app scarica il file da questo repository e, senza rete, usa la copia inclusa.
 - **Test**: la logica di filtri, visite e statistiche sta in `lib/` ed è coperta da Jest; lo script dei dati da pytest. La CI esegue lint, controllo dei tipi e test a ogni pull request.
 

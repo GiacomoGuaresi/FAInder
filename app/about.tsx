@@ -42,7 +42,7 @@ export default function AboutScreen() {
           </Title>
           <AppText variant="bodyLong">
             FAInder è un diario personale dei beni del Fondo Ambiente Italiano: li mostra su una mappa, ti lascia segnare quelli che hai
-            visitato, quelli che vuoi vedere e quelli che non ti interessano, e tiene a portata di mano la tua tessera.
+            visitato, quelli che vuoi vedere e quelli che non ti interessano. Dal menu apri al volo la tua tessera FAI in Google Wallet.
           </AppText>
         </View>
 
@@ -51,8 +51,8 @@ export default function AboutScreen() {
             Dati e privacy
           </Title>
           <AppText variant="bodyLong">
-            L&apos;elenco dei luoghi viene dal sito del FAI ed è incluso nell&apos;app, con un aggiornamento scaricato quando c&apos;è rete. Visite,
-            preferiti e tessera restano solo sul tuo telefono: nessun account, nessun server, nessuna statistica inviata a terzi. La
+            L&apos;elenco dei luoghi viene dal sito del FAI ed è incluso nell&apos;app, con un aggiornamento scaricato quando c&apos;è rete. Visite
+            e preferiti restano solo sul tuo telefono: nessun account, nessun server, nessuna statistica inviata a terzi. La
             ricerca di un indirizzo interroga Nominatim; la tua posizione serve solo a centrare la mappa.
           </AppText>
         </View>

@@ -43,7 +43,7 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
   const showOnMap = useCallback(() => {
     if (!current) return;
     sheetRef.current?.dismiss();
-    router.navigate({ pathname: '/(tabs)', params: { focusId: String(current.id) } });
+    router.navigate({ pathname: '/', params: { focusId: String(current.id) } });
   }, [current, router]);
 
   const value = useMemo(() => ({ openPlace, closePlace }), [openPlace, closePlace]);

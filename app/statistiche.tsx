@@ -76,7 +76,7 @@ export default function StatisticheScreen() {
           icon="stats-chart-outline"
           title="Il diario è ancora vuoto"
           subtitle="Segna i luoghi che hai visitato: qui vedrai categorie, stagioni e anni delle tue visite."
-          action={{ label: 'Vai alla mappa', icon: 'map-outline', onPress: () => router.navigate('/(tabs)') }}
+          action={{ label: 'Vai alla mappa', icon: 'map-outline', onPress: () => router.navigate('/') }}
         />
       </Screen>
     );

@@ -4,8 +4,12 @@ import Constants from 'expo-constants';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, StyleSheet, Text, View } from 'react-native';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppHeader } from '@/components/AppHeader';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { CategoryFilterSheet, MapControls, PlacesMap, type PlacesMapHandle, SearchResults } from '@/components/map';
+import { SideMenu } from '@/components/SideMenu';
 import { SearchPill } from '@/components/ui';
 import { colors, spacing, typography } from '@/constants/theme';
 import { useCategoryContext } from '@/contexts/CategoryContext';
@@ -47,6 +51,10 @@ export default function MapScreen() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [addressLoading, setAddressLoading] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const openMenu = useCallback(() => setMenuOpen(true), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     let cancelled = false;
@@ -132,64 +140,68 @@ export default function MapScreen() {
     }
   };
 
-  if (!initialCenter) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.orange} />
-        <Text style={styles.loadingText}>Ottenendo la posizione...</Text>
-      </View>
-    );
-  }
-
   return (
-    <ErrorBoundary>
-      <View style={styles.container}>
-        <PlacesMap
-          ref={mapRef}
-          points={filteredPoints}
-          statusOf={statusOf}
-          statusVersion={user}
-          initialCenter={initialCenter}
-          onPlacePress={openPlace}
-          onMapPress={onMapPress}
-        />
+    <View style={styles.screen}>
+      <AppHeader onMenuPress={openMenu} />
+      {initialCenter ? (
+        <ErrorBoundary>
+          <View style={styles.container}>
+            <PlacesMap
+              ref={mapRef}
+              points={filteredPoints}
+              statusOf={statusOf}
+              statusVersion={user}
+              initialCenter={initialCenter}
+              bottomInset={insets.bottom}
+              onPlacePress={openPlace}
+              onMapPress={onMapPress}
+            />
 
-        <View style={styles.searchContainer} pointerEvents="box-none">
-          <SearchPill
-            placeholder="Cerca un luogo FAI o un indirizzo"
-            value={query}
-            onChangeText={setQuery}
-            onFocus={() => setSearchFocused(true)}
-            onClear={() => {
-              setQuery('');
-              dismissSearch();
-            }}
-            onSearchPress={onSubmit}
-            onSubmitEditing={onSubmit}
-            loading={addressLoading}
-            accessibilityLabel="Cerca un luogo FAI o un indirizzo"
-          />
-          {showResults ? (
-            <SearchResults query={query.trim()} places={results} addressLoading={addressLoading} onPlacePress={goToPlace} onAddressPress={goToAddress} />
-          ) : null}
+            <View style={styles.searchContainer} pointerEvents="box-none">
+              <SearchPill
+                placeholder="Cerca un luogo FAI o un indirizzo"
+                value={query}
+                onChangeText={setQuery}
+                onFocus={() => setSearchFocused(true)}
+                onClear={() => {
+                  setQuery('');
+                  dismissSearch();
+                }}
+                onSearchPress={onSubmit}
+                onSubmitEditing={onSubmit}
+                loading={addressLoading}
+                accessibilityLabel="Cerca un luogo FAI o un indirizzo"
+              />
+              {showResults ? (
+                <SearchResults query={query.trim()} places={results} addressLoading={addressLoading} onPlacePress={goToPlace} onAddressPress={goToAddress} />
+              ) : null}
+            </View>
+
+            <MapControls bottomInset={insets.bottom} activeFilters={selectedCategories.size} onFilterPress={() => setIsFilterOpen(true)} onLocatePress={goToUser} />
+
+            <CategoryFilterSheet
+              visible={isFilterOpen}
+              categories={availableCategories}
+              selected={selectedCategories}
+              onToggle={toggleCategory}
+              onClear={clearCategories}
+              onClose={() => setIsFilterOpen(false)}
+            />
+          </View>
+        </ErrorBoundary>
+      ) : (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={colors.orange} />
+          <Text style={styles.loadingText}>Ottenendo la posizione...</Text>
         </View>
-
-        <MapControls activeFilters={selectedCategories.size} onFilterPress={() => setIsFilterOpen(true)} onLocatePress={goToUser} />
-
-        <CategoryFilterSheet
-          visible={isFilterOpen}
-          categories={availableCategories}
-          selected={selectedCategories}
-          onToggle={toggleCategory}
-          onClear={clearCategories}
-          onClose={() => setIsFilterOpen(false)}
-        />
-      </View>
-    </ErrorBoundary>
+      )}
+      <SideMenu open={menuOpen} onClose={closeMenu} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.page },
   container: { flex: 1 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.l, backgroundColor: colors.page },
   loadingText: { ...typography.bodyMedium, marginTop: spacing.m, color: colors.ink, textAlign: 'center' },

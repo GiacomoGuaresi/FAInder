@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
+import { cleanupLegacyCard } from '@/lib/cardStorage';
 import { FAVORITES_STORAGE_KEY, NOT_INTERESTED_STORAGE_KEY, VISITED_STORAGE_KEY } from '@/lib/constants';
 import { fetchRemotePlaces, sanitizePoints } from '@/lib/data';
 import { extractCategories } from '@/lib/filters';
@@ -116,6 +117,11 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // La tessera ora sta in Google Wallet: via la copia salvata dalle versioni precedenti
+  useEffect(() => {
+    cleanupLegacyCard().catch(error => console.warn('Error cleaning up legacy card:', error));
   }, []);
 
   // Persistenza: solo dopo l'idratazione, altrimenti sovrascriveremmo i dati con lo stato vuoto

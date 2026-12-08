@@ -1,51 +1,40 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { File, Paths } from 'expo-file-system';
 
-import { CardRecord, cardFileName, isLegacyRecord, kindOf, parseCardRecord } from './card';
 import { CARD_STORAGE_KEY } from './constants';
 
-/** Copia il file nella cartella documenti dell'app (persistente) e salva il record. */
-export const saveCard = async (sourceUri: string, mimeType: string): Promise<CardRecord> => {
-  const previous = await loadCard().catch(() => null);
-  const fileName = cardFileName(mimeType);
-  const destination = new File(Paths.document, fileName);
-  await new File(sourceUri).copy(destination, { overwrite: true });
-  const record: CardRecord = { fileName, mimeType, kind: kindOf(mimeType) };
-  await AsyncStorage.setItem(CARD_STORAGE_KEY, JSON.stringify(record));
-  if (previous && previous.fileName !== fileName) deleteFile(previous.fileName);
-  return record;
-};
-
-/** Legge il record; migra al volo il formato v1 se il file in cache esiste ancora. */
-export const loadCard = async (): Promise<CardRecord | null> => {
-  const record = parseCardRecord(await AsyncStorage.getItem(CARD_STORAGE_KEY));
-  if (!record) return null;
-  if (!isLegacyRecord(record)) {
-    return new File(Paths.document, record.fileName).exists ? record : null;
-  }
+/**
+ * File della vecchia tessera da cancellare, letti dal record salvato:
+ * `{ fileName }` (revamp 2.0 in sviluppo) oppure `{ uri }` (versione 1.x, in cache).
+ */
+export const legacyCardTargets = (stored: string | null | undefined): { fileName?: string; uri?: string } | null => {
+  if (!stored) return null;
   try {
-    if (new File(record.legacyUri).exists) {
-      return await saveCard(record.legacyUri, record.mimeType);
-    }
-  } catch (error) {
-    console.error('Error migrating card:', error);
+    const parsed: unknown = JSON.parse(stored);
+    if (!parsed || typeof parsed !== 'object') return {};
+    const record = parsed as Record<string, unknown>;
+    return {
+      fileName: typeof record.fileName === 'string' && record.fileName ? record.fileName : undefined,
+      uri: typeof record.uri === 'string' && record.uri ? record.uri : undefined,
+    };
+  } catch {
+    return {};
   }
-  await AsyncStorage.removeItem(CARD_STORAGE_KEY);
-  return null;
 };
 
-export const removeCard = async (record: CardRecord | null): Promise<void> => {
-  await AsyncStorage.removeItem(CARD_STORAGE_KEY);
-  if (record) deleteFile(record.fileName);
-};
-
-export const cardUri = (record: CardRecord): string => new File(Paths.document, record.fileName).uri;
-
-const deleteFile = (fileName: string) => {
+const deleteQuietly = (file: File) => {
   try {
-    const file = new File(Paths.document, fileName);
     if (file.exists) file.delete();
   } catch (error) {
-    console.error('Error deleting card file:', error);
+    console.warn('Could not delete legacy card file:', error);
   }
+};
+
+/** La tessera ora sta in Google Wallet: rimuove una volta per tutte file e chiave della vecchia tessera. */
+export const cleanupLegacyCard = async (): Promise<void> => {
+  const targets = legacyCardTargets(await AsyncStorage.getItem(CARD_STORAGE_KEY));
+  if (!targets) return;
+  if (targets.fileName) deleteQuietly(new File(Paths.document, targets.fileName));
+  if (targets.uri) deleteQuietly(new File(targets.uri));
+  await AsyncStorage.removeItem(CARD_STORAGE_KEY);
 };

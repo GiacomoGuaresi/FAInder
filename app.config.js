@@ -25,7 +25,7 @@ module.exports = {
 
     android: {
       package: "com.jack_up98.fainder",
-      versionCode: Number(process.env.ANDROID_VERSION_CODE || 1),
+      versionCode: Number(process.env.ANDROID_VERSION_CODE || 2),
       icon: "./assets/images/icon.png",
 
       adaptiveIcon: {
@@ -47,14 +47,7 @@ module.exports = {
       "expo-status-bar",
       "expo-web-browser",
       "@react-native-community/datetimepicker",
-      [
-        "expo-image-picker",
-        {
-          photosPermission: "FAInder accede alle foto per caricare l'immagine della tua tessera FAI.",
-          cameraPermission: "FAInder usa la fotocamera per fotografare la tua tessera FAI.",
-          microphonePermission: false
-        }
-      ],
+      ["./plugins/withPackageQueries", ["com.google.android.apps.walletnfcrel"]],
       [
         "expo-location",
         {

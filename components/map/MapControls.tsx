@@ -7,12 +7,14 @@ interface MapControlsProps {
   activeFilters: number;
   onFilterPress: () => void;
   onLocatePress: () => void;
+  /** Spazio occupato dalla barra di navigazione di sistema. */
+  bottomInset?: number;
 }
 
 /** Controlli flottanti della mappa: filtri (con badge) e posizione. */
-export function MapControls({ activeFilters, onFilterPress, onLocatePress }: MapControlsProps) {
+export function MapControls({ activeFilters, onFilterPress, onLocatePress, bottomInset = 0 }: MapControlsProps) {
   return (
-    <View style={styles.controls} pointerEvents="box-none">
+    <View style={[styles.controls, { bottom: spacing.l + bottomInset }]} pointerEvents="box-none">
       <View>
         <IconButton
           icon="options-outline"

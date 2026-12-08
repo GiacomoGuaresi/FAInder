@@ -9,6 +9,10 @@ export const FAI_WEBSITE_URL = 'https://www.fondoambiente.it/';
 export const GITHUB_URL = 'https://github.com/GiacomoGuaresi/FAInder';
 export const ISSUES_URL = 'https://github.com/GiacomoGuaresi/FAInder/issues';
 
+/** Google Wallet, dove l'utente tiene la tessera FAI. */
+export const GOOGLE_WALLET_PACKAGE = 'com.google.android.apps.walletnfcrel';
+export const GOOGLE_WALLET_WEB_URL = 'https://wallet.google.com/';
+
 /** Stile vettoriale OpenFreeMap (nessuna chiave); cambiare host o stile è una riga. */
 export const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 

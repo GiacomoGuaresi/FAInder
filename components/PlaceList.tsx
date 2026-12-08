@@ -121,7 +121,7 @@ export function PlaceList({ kind }: { kind: ListKind }) {
           icon={meta.emptyIcon}
           title={meta.emptyTitle}
           subtitle={meta.emptySubtitle}
-          action={{ label: 'Vai alla mappa', icon: 'map-outline', onPress: () => router.navigate('/(tabs)') }}
+          action={{ label: 'Vai alla mappa', icon: 'map-outline', onPress: () => router.navigate('/') }}
         />
       </Screen>
     );

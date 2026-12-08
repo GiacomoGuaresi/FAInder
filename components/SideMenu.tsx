@@ -12,6 +12,7 @@ import { colors, motion, spacing, typography } from '@/constants/theme';
 import { usePlaces } from '@/contexts/PlacesContext';
 import { FAI_WEBSITE_URL } from '@/lib/constants';
 import { ListKind } from '@/lib/places';
+import { openGoogleWallet } from '@/lib/wallet';
 
 const logo: ImageSourcePropType = require('@/assets/images/LOGO.png');
 
@@ -27,6 +28,8 @@ interface MenuItem {
   label: string;
   list?: ListKind;
   href?: '/statistiche' | '/about';
+  /** Azione che porta fuori dall'app (mostra l'icona di link esterno). */
+  action?: () => void;
 }
 
 const DIARY_ITEMS: MenuItem[] = [
@@ -34,6 +37,16 @@ const DIARY_ITEMS: MenuItem[] = [
   { icon: 'star-outline', label: 'Luoghi preferiti', list: 'preferiti' },
   { icon: 'eye-off-outline', label: 'Non mi interessano', list: 'non-interessati' },
   { icon: 'map-outline', label: 'Tutti gli altri luoghi', list: 'altri' },
+];
+
+const CARD_ITEMS: MenuItem[] = [
+  {
+    icon: 'wallet-outline',
+    label: 'Tessera nel Wallet',
+    action: () => {
+      openGoogleWallet().catch(error => console.error('Error opening Google Wallet:', error));
+    },
+  },
 ];
 
 const APP_ITEMS: MenuItem[] = [
@@ -70,7 +83,9 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
 
   const navigate = (item: MenuItem) => {
     onClose();
-    if (item.list) {
+    if (item.action) {
+      item.action();
+    } else if (item.list) {
       router.push({ pathname: '/luoghi/[kind]', params: { kind: item.list } });
     } else if (item.href) {
       router.push(item.href);
@@ -84,12 +99,14 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
         key={item.label}
         accessibilityRole="button"
         accessibilityLabel={count === undefined ? item.label : `${item.label}, ${count}`}
+        accessibilityHint={item.action ? 'Apre un\'altra app' : undefined}
         onPress={() => navigate(item)}
         style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
       >
         <Ionicons name={item.icon} size={22} color={colors.white} />
         <Text style={styles.itemLabel}>{item.label}</Text>
         {count !== undefined ? <Text style={styles.itemCount}>{count}</Text> : null}
+        {item.action ? <Ionicons name="open-outline" size={18} color={colors.mutedDark} /> : null}
       </Pressable>
     );
   };
@@ -110,6 +127,9 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
 
         <Text style={styles.sectionLabel}>Il tuo diario</Text>
         <View style={styles.group}>{DIARY_ITEMS.map(renderItem)}</View>
+
+        <Text style={styles.sectionLabel}>Tessera FAI</Text>
+        <View style={styles.group}>{CARD_ITEMS.map(renderItem)}</View>
 
         <Text style={styles.sectionLabel}>App</Text>
         <View style={styles.group}>{APP_ITEMS.map(renderItem)}</View>

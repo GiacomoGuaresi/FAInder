@@ -19,7 +19,7 @@ FAInder is an Android/iOS app for FAI members and anyone curious about Italian h
 - **Map** of all places around you (native, clustered), with search by place name or address and filters by category.
 - **Place sheet** (bottom sheet) with the description, the visit date you can edit, a link to the official FAI page and directions in your maps app.
 - **Check-in**: mark a place as visited, favourite or not interesting; each state has its own marker colour and its own list.
-- **Membership card**: keep a photo or a PDF of your FAI card at hand: shoot it or pick it, crop it to card proportions, zoom it full screen (the screen stays on).
+- **Membership card**: a shortcut in the side menu opens your FAI card in Google Wallet.
 - **Statistics**: visits per year, favourite categories and seasons, most recent visits.
 
 Everything you mark stays on your phone. There is no account and no server.
@@ -47,7 +47,7 @@ More in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 - **App**: React Native with Expo (SDK 58) and Expo Router, in TypeScript.
 - **Map**: native MapLibre (`@maplibre/maplibre-react-native`) with OpenFreeMap vector tiles (OpenMapTiles + OpenStreetMap data); places are a clustered GeoJSON source and their status (visited, favourite…) is updated through feature-state, so a check-in never reloads the map. Address search uses Nominatim. No API keys.
-- **Storage**: AsyncStorage for visits, favourites, filters and the membership card.
+- **Storage**: AsyncStorage for visits, favourites and filters.
 - **Data**: a Python script reads two public FAI endpoints and writes `data/beni-fai.json`; a GitHub Action runs it every night and commits the file when it changes. The app downloads the file from this repository and falls back to the bundled copy when offline.
 - **Tests**: the logic for filters, visits and statistics lives in `lib/` and is covered by Jest; the data script is covered by pytest. CI runs lint, type check and tests on every pull request.
 

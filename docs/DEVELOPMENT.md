@@ -37,16 +37,14 @@ CI (`.github/workflows/ci.yml`) runs all of them on pull requests and on pushes 
 ```
 app/                 screens (Expo Router)
   _layout.tsx          fonts, providers, root stack with themed headers
-  (tabs)/_layout.tsx   the two tabs (map, card), header and side menu
-  (tabs)/index.tsx     map, search, filters, place sheet, check-in
-  (tabs)/tessera.tsx   membership card
+  index.tsx            the map (home): header, side menu, search, filters
   luoghi/[kind].tsx    lists (visitati, preferiti, non-interessati, altri), pushed from the menu
   statistiche.tsx, about.tsx
 lib/                 logic without React: places state and lists, data loading, GeoJSON for the map, filters, visits, statistics, text helpers
 __tests__/           Jest tests for lib/
 components/ui/       design primitives (Button, Chip, Card, SearchPill, ...) following docs/DESIGN.md
 components/map/      MapLibre map (PlacesMap), floating controls, category filter sheet and search results
-components/card/     membership card: pinch-zoom image, manual 86:54 cropper, upload sheet
+plugins/             local config plugins (Android <queries> for Google Wallet)
 contexts/            shared state: places + user log, category filters, the single place bottom sheet
 components/, constants/   other UI building blocks and the theme tokens
 data/beni-fai.json   places shown by the app, regenerated every night
@@ -63,7 +61,7 @@ All in AsyncStorage:
 | `fai_favorites_places` | array of place ids |
 | `fai_not_interested_places` | array of place ids |
 | `fai_category_filters`, `fai_hidden_categories` | arrays of category ids |
-| `fai_card_pdf` | `{ "fileName": "tessera-<timestamp>.jpg", "mimeType": "image/jpeg", "kind": "image" }`: the file lives in the app's document directory (`Paths.document`). Older versions stored `{ uri, mimeType }` pointing into the cache; `lib/cardStorage.ts` migrates it on first load if the file still exists. |
+| `fai_card_pdf` | membership card of versions before 2.0. The card now lives in Google Wallet: `lib/cardStorage.ts` deletes this key and its file on first launch. |
 
 ## Building the APK
 
