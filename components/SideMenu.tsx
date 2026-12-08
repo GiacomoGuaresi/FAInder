@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { type ComponentProps, useEffect } from 'react';
+import { StatusBar } from 'expo-status-bar';
 import { BackHandler, Image, type ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -119,6 +120,8 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
         <Pressable accessibilityRole="button" accessibilityLabel="Chiudi il menu" onPress={onClose} style={StyleSheet.absoluteFill} />
       </Animated.View>
       <Animated.View style={[styles.panel, { paddingTop: insets.top + spacing.s, paddingBottom: insets.bottom + spacing.m }, panelStyle]}>
+        {/* Icone di sistema chiare sul pannello scuro, finché il menu è aperto */}
+        {open ? <StatusBar style="light" /> : null}
         <View style={styles.panelHeader}>
           <Image source={logo} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
           <IconButton icon="close" accessibilityLabel="Chiudi il menu" light onPress={onClose} />

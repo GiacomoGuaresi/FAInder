@@ -33,9 +33,11 @@ export function CategoryFilterSheet({ visible, categories, selected, onToggle, o
   // se le due cose si disallineano, indietro chiude comunque la sheet invece di uscire dall'app
   const [shown, setShown] = useState(false);
   const close = useCallback(() => {
-    if (shown) sheetRef.current?.dismiss();
-    else onClose();
-  }, [shown, onClose]);
+    // Di norma chiude lo stato del genitore e l'effetto qui sopra chiude la sheet;
+    // se la sheet è aperta ma lo stato dice già "chiusa", la chiude direttamente
+    if (visible) onClose();
+    else sheetRef.current?.dismiss();
+  }, [visible, onClose]);
   const handleDismiss = useCallback(() => {
     setShown(false);
     onClose();

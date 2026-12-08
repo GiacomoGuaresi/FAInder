@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import Constants from 'expo-constants';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Keyboard, StyleSheet, Text, View } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -109,9 +109,12 @@ export default function MapScreen() {
       if (result) {
         setQuery(result.displayName);
         mapRef.current?.flyTo(result, PLACE_ZOOM);
+      } else {
+        Alert.alert('Indirizzo non trovato', 'La ricerca degli indirizzi copre solo l\'Italia. Prova ad aggiungere la città.');
       }
     } catch (error) {
       console.error('Error searching address:', error);
+      Alert.alert('Ricerca non disponibile', 'Non è stato possibile cercare l\'indirizzo. Controlla la connessione e riprova.');
     } finally {
       setAddressLoading(false);
       dismissSearch();
