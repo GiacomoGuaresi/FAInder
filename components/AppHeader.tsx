@@ -10,19 +10,22 @@ interface AppHeaderProps {
   onMenuPress: () => void;
 }
 
-/** Header bianco del sito: logo a sinistra, hamburger a destra, ombra leggera. */
+/**
+ * Header bianco del sito con ombra leggera. Hamburger a sinistra, dal lato
+ * da cui si apre il menu (pattern standard Android), poi logo e nome.
+ */
 export function AppHeader({ onMenuPress }: AppHeaderProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.header, { paddingTop: insets.top }]}>
       <View style={styles.bar}>
+        <IconButton icon="menu" accessibilityLabel="Apri il menu" onPress={onMenuPress} />
         <View style={styles.brand}>
           <Image source={logo} style={styles.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
           <Text style={styles.title} accessibilityRole="header">
             FAInder
           </Text>
         </View>
-        <IconButton icon="menu" accessibilityLabel="Apri il menu" onPress={onMenuPress} />
       </View>
     </View>
   );
@@ -38,9 +41,9 @@ const styles = StyleSheet.create({
     height: 56,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: spacing.m,
-    paddingRight: spacing.s,
+    gap: spacing.xs,
+    paddingLeft: spacing.s,
+    paddingRight: spacing.m,
   },
   brand: {
     flexDirection: 'row',
