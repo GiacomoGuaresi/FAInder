@@ -44,18 +44,24 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const clearFocusRequest = useCallback(() => setFocusRequest(null), []);
 
+  // dismiss() su una sheet già chiusa blocca il present() successivo: si chiude solo se aperta
+  const isOpen = useRef(false);
+
   const openPlace = useCallback((id: number, options?: OpenOptions) => {
+    isOpen.current = true;
     setCurrent({ id, fromList: !!options?.fromList });
     sheetRef.current?.present();
   }, []);
 
-  const closePlace = useCallback(() => sheetRef.current?.dismiss(), []);
+  const closePlace = useCallback(() => {
+    if (isOpen.current) sheetRef.current?.dismiss();
+  }, []);
   useBackToClose(current !== null, closePlace);
 
   // Torna alla mappa già montata (niente nuova istanza) e chiedile di centrare il luogo
   const showOnMap = useCallback(() => {
     if (!current) return;
-    sheetRef.current?.dismiss();
+    if (isOpen.current) sheetRef.current?.dismiss();
     setFocusRequest({ id: current.id, nonce: Date.now() });
     if (router.canDismiss()) router.dismissAll();
   }, [current, router]);
@@ -77,7 +83,10 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
         backdropComponent={SheetBackdrop}
         backgroundStyle={sheetStyles.background}
         handleIndicatorStyle={sheetStyles.handle}
-        onDismiss={() => setCurrent(null)}
+        onDismiss={() => {
+          isOpen.current = false;
+          setCurrent(null);
+        }}
       >
         <BottomSheetScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.l }}>
           {place ? <PlaceSheet key={place.id} place={place} onShowOnMap={current?.fromList ? showOnMap : undefined} /> : null}
