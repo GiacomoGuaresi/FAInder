@@ -3,6 +3,7 @@ import {
   type CameraRef,
   GeoJSONSource,
   type GeoJSONSourceRef,
+  Images,
   Layer,
   Map as MapLibreMap,
   type PressEventWithFeatures,
@@ -36,6 +37,10 @@ export interface PlacesMapHandle {
 }
 
 const SOURCE_ID = 'places';
+const PIN_IMAGES = {
+  'fai-pin': { source: require('@/assets/images/map/fai-pin.png'), sdf: true },
+  'fai-pin-bg': require('@/assets/images/map/fai-pin-bg.png'),
+};
 const STATUS_EXPR: ExpressionSpecification = ['coalesce', ['feature-state', 'status'], 'none'];
 
 /**
@@ -130,6 +135,7 @@ export function PlacesMap({ points, statusOf, statusVersion, initialCenter, init
     >
       <Camera ref={cameraRef} initialViewState={{ center: [initialCenter.lng, initialCenter.lat], zoom: initialZoom }} maxZoom={18} />
       <UserLocation />
+      <Images images={PIN_IMAGES} />
       <GeoJSONSource
         ref={sourceRef}
         id={SOURCE_ID}
@@ -163,25 +169,42 @@ export function PlacesMap({ points, statusOf, statusVersion, initialCenter, init
           }}
           paint={{ 'text-color': colors.white }}
         />
+        {/* Marchio FAI: sagoma bianca sotto, marchio SDF colorato per stato sopra */}
+        <Layer
+          id="points-bg"
+          type="symbol"
+          filter={['!', ['has', 'point_count']]}
+          layout={{ 'icon-image': 'fai-pin-bg', 'icon-allow-overlap': true, 'icon-ignore-placement': true }}
+          paint={{ 'icon-opacity': ['match', STATUS_EXPR, 'notInterested', 0.6, 1] }}
+        />
         <Layer
           id="points"
-          type="circle"
+          type="symbol"
           filter={['!', ['has', 'point_count']]}
+          layout={{ 'icon-image': 'fai-pin', 'icon-allow-overlap': true, 'icon-ignore-placement': true }}
           paint={{
-            'circle-color': ['match', STATUS_EXPR, 'visited', statusColors.visited, 'notInterested', statusColors.notInterested, statusColors.none],
-            'circle-radius': ['match', STATUS_EXPR, 'favorite', 10, 'visited', 7, 'notInterested', 5, 8],
-            'circle-opacity': ['match', STATUS_EXPR, 'notInterested', 0.6, 1],
-            'circle-stroke-width': ['match', STATUS_EXPR, 'favorite', 3, 2],
-            'circle-stroke-color': colors.white,
-            'circle-stroke-opacity': ['match', STATUS_EXPR, 'notInterested', 0.6, 1],
+            'icon-color': ['match', STATUS_EXPR, 'visited', statusColors.visited, 'notInterested', statusColors.notInterested, statusColors.none],
+            'icon-opacity': ['match', STATUS_EXPR, 'notInterested', 0.6, 1],
           }}
         />
         <Layer
           id="favorite-star"
           type="symbol"
           filter={['!', ['has', 'point_count']]}
-          layout={{ 'text-field': '★', 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true, 'text-ignore-placement': true }}
-          paint={{ 'text-color': colors.white, 'text-opacity': ['match', STATUS_EXPR, 'favorite', 1, 0] }}
+          layout={{
+            'text-field': '★',
+            'text-font': ['Noto Sans Bold'],
+            'text-size': 13,
+            'text-offset': [0.85, -0.85],
+            'text-allow-overlap': true,
+            'text-ignore-placement': true,
+          }}
+          paint={{
+            'text-color': colors.orange,
+            'text-halo-color': colors.white,
+            'text-halo-width': 2,
+            'text-opacity': ['match', STATUS_EXPR, 'favorite', 1, 0],
+          }}
         />
       </GeoJSONSource>
     </MapLibreMap>

@@ -39,6 +39,8 @@ Analisi di fondoambiente.it (home e "Come puoi lasciare al FAI"), basata sugli s
 | `--fai-page` | `#FAFBFF` | Sfondo della pagina (un bianco leggermente freddo) |
 | `--fai-white` | `#FFFFFF` | Header, card, testo su foto e su verde |
 
+> **Nell'app** lo sfondo è `#F7F7F8` al posto del bianco e di `#FAFBFF`: pagine, header, bottom sheet e pulsanti flottanti. Il bianco resta solo a card e campi di testo, che così si staccano dallo sfondo.
+
 ### Regole d'uso
 - Una sola CTA arancio piena per vista, di solito nell'header ("FAI LA TESSERA") o nell'hero.
 - Le azioni secondarie usano pulsanti **outline** arancio su chiaro e outline bianchi su foto o su verde.
@@ -312,5 +314,5 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; line-height: var(
 - [ ] Radius 4px per l'interfaccia, 10px per le foto, pillola per la ricerca
 - [ ] Niente ombre sulle card
 - [ ] Testo su foto bianco con overlay scuro
-- [ ] Sfondo pagina `#FAFBFF`, fasce alternate `#F2F2F2`
+- [ ] Sfondo `#F7F7F8` (pagine, header, sheet); bianco solo per card e campi di testo
 - [ ] Corpo 16px con interlinea di circa 1.9 e molto spazio bianco

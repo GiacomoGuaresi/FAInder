@@ -33,7 +33,7 @@ export function AppHeader({ onMenuPress }: AppHeaderProps) {
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.page,
     zIndex: 2,
     ...shadows.header,
   },

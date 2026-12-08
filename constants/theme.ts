@@ -19,7 +19,8 @@ export const colors = {
   lineSoft: '#ECECEC',
   grey200: '#E6E6E6',
   grey100: '#F2F2F2',
-  page: '#FAFBFF',
+  /** Sfondo di pagine, header, sheet e pulsanti flottanti; il bianco resta a card e campi di testo. */
+  page: '#F7F7F8',
   white: '#FFFFFF',
 
   overlay: 'rgba(0,0,0,0.45)',

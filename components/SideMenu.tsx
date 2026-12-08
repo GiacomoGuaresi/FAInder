@@ -138,8 +138,7 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
 
         <Button
           label="Sito FAI"
-          variant="outlineLight"
-          icon="globe-outline"
+          size="small"
           onPress={() => {
             onClose();
             WebBrowser.openBrowserAsync(FAI_WEBSITE_URL);
@@ -166,7 +165,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     width: MENU_WIDTH,
-    backgroundColor: colors.green,
+    backgroundColor: colors.ink,
     paddingHorizontal: spacing.l,
   },
   panelHeader: {

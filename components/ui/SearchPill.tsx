@@ -52,7 +52,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 44,
     paddingLeft: spacing.m,
-    paddingRight: spacing.xs,
     backgroundColor: colors.white,
     borderRadius: radius.pill,
     ...shadows.header,
@@ -68,10 +67,11 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
     marginRight: spacing.xs,
   },
+  // Il cerchio riempie tutta l'altezza della pillola, senza bordo bianco attorno
   searchButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.green,
     alignItems: 'center',
     justifyContent: 'center',

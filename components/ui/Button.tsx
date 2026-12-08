@@ -13,6 +13,8 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> 
   loading?: boolean;
   /** Occupa tutta la larghezza disponibile. */
   block?: boolean;
+  /** `small`: la CTA compatta dell'header del sito (testo 12 px, larghezza minima 160). */
+  size?: 'default' | 'small';
   style?: StyleProp<ViewStyle>;
 }
 
@@ -20,7 +22,7 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> 
  * Pulsante del sito FAI: 44 px, raggio 4, bordo 2 px, testo maiuscolo 800.
  * `primary` è la sola CTA piena ammessa per vista; le altre azioni usano `outline`.
  */
-export function Button({ label, variant = 'primary', icon, loading, block, disabled, style, ...rest }: ButtonProps) {
+export function Button({ label, variant = 'primary', icon, loading, block, size = 'default', disabled, style, ...rest }: ButtonProps) {
   const palette = PALETTE[variant];
   const isLink = variant === 'link';
 
@@ -35,6 +37,7 @@ export function Button({ label, variant = 'primary', icon, loading, block, disab
       style={({ pressed }) => [
         styles.base,
         isLink ? styles.link : styles.box,
+        size === 'small' && !isLink && styles.small,
         { backgroundColor: pressed ? palette.pressedBackground : palette.background, borderColor: palette.border },
         block && styles.block,
         (disabled || loading) && styles.disabled,
@@ -48,7 +51,7 @@ export function Button({ label, variant = 'primary', icon, loading, block, disab
         ) : (
           <View style={styles.content}>
             {icon ? <Ionicons name={icon} size={18} color={color} /> : null}
-            <Text style={[typography.button, { color }]}>{label}</Text>
+            <Text style={[typography.button, size === 'small' && styles.smallText, { color }]}>{label}</Text>
             {isLink ? <Ionicons name="chevron-forward" size={14} color={color} /> : null}
           </View>
         );
@@ -107,6 +110,15 @@ const styles = StyleSheet.create({
   },
   block: {
     alignSelf: 'stretch',
+  },
+  small: {
+    minWidth: 160,
+    paddingHorizontal: 17.6,
+  },
+  smallText: {
+    fontSize: 12,
+    lineHeight: 14,
+    letterSpacing: 0.48,
   },
   content: {
     flexDirection: 'row',

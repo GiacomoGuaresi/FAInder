@@ -46,13 +46,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   floating: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.page,
     ...shadows.float,
   },
   pressed: {
     backgroundColor: colors.grey100,
   },
   pressedFloating: {
-    backgroundColor: colors.grey100,
+    backgroundColor: colors.grey200,
   },
 });

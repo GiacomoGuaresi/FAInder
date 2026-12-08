@@ -34,7 +34,7 @@ const theme = {
     ...DefaultTheme.colors,
     primary: colors.orange,
     background: colors.page,
-    card: colors.white,
+    card: colors.page,
     text: colors.ink,
     border: colors.lineSoft,
   },
@@ -73,7 +73,7 @@ export default function RootLayout() {
                 <PlaceSheetProvider>
                   <Stack
                     screenOptions={{
-                      headerStyle: { backgroundColor: colors.white },
+                      headerStyle: { backgroundColor: colors.page },
                       headerTintColor: colors.ink,
                       headerTitleAlign: 'center',
                       headerTitleStyle: { fontFamily: fonts.serifBold, fontSize: 20 },
