@@ -25,14 +25,13 @@ module.exports = {
 
     android: {
       package: "com.jack_up98.fainder",
-      versionCode: Number(process.env.ANDROID_VERSION_CODE || 1),
+      versionCode: Number(process.env.ANDROID_VERSION_CODE || 2),
       icon: "./assets/images/icon.png",
 
       adaptiveIcon: {
         foregroundImage: "./assets/images/android-icon-foreground.png"
       },
-      edgeToEdgeEnabled: true,
-      predictiveBackGestureEnabled: false,
+      predictiveBackGestureEnabled: true,
       fileSystemAuthority: "com.jack_up98.fainder.filesystem"
     },
 
@@ -43,6 +42,27 @@ module.exports = {
 
     plugins: [
       "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser",
+      "@react-native-community/datetimepicker",
+      ["./plugins/withPackageQueries", ["com.google.android.apps.walletnfcrel"]],
+      [
+        "expo-location",
+        {
+          locationWhenInUsePermission: "FAInder usa la posizione per centrare la mappa sui luoghi FAI vicini a te."
+        }
+      ],
+      [
+        "@maplibre/maplibre-react-native",
+        {
+          android: {
+            nativeVariant: "opengl",
+            locationEngine: "default"
+          }
+        }
+      ],
       [
         "expo-splash-screen",
         {

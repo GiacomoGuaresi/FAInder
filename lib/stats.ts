@@ -1,5 +1,5 @@
 import { isHiddenByCategory } from './filters';
-import { FaiPoint, VisitedPlace } from './types';
+import { CategoryId, FaiPoint, VisitedPlace } from './types';
 
 export interface CategoryStat {
   visited: number;
@@ -27,7 +27,7 @@ export const visitYear = (place: VisitedPlace, now: Date): number =>
 export const filterVisibleVisits = (
   visits: VisitedPlace[],
   points: FaiPoint[],
-  hidden: Set<number>
+  hidden: Set<CategoryId>
 ): VisitedPlace[] => {
   const byId = new Map(points.map(point => [point.id, point]));
   return visits.filter(visit => {
@@ -39,7 +39,7 @@ export const filterVisibleVisits = (
 export const filterVisibleIds = (
   ids: Set<number>,
   points: FaiPoint[],
-  hidden: Set<number>
+  hidden: Set<CategoryId>
 ): Set<number> => {
   const byId = new Map(points.map(point => [point.id, point]));
   return new Set(
@@ -124,3 +124,35 @@ export const computeSeasonStats = (visits: VisitedPlace[], now: Date): Record<Se
 /** A parità vince la stagione che viene dopo nell'ordine Primavera → Inverno. */
 export const topSeason = (stats: Record<Season, number>): Season =>
   (Object.entries(stats) as [Season, number][]).reduce((a, b) => (a[1] > b[1] ? a : b))[0];
+
+/** Visite più recenti, data decrescente; quelle senza data vanno in fondo. Solo luoghi ancora nei dati. */
+export const recentVisits = (
+  visits: VisitedPlace[],
+  points: FaiPoint[],
+  limit: number = 5
+): { point: FaiPoint; visitDate: string }[] => {
+  const byId = new Map(points.map(point => [point.id, point]));
+  const time = (visit: VisitedPlace) => {
+    const t = visit.visitDate ? new Date(visit.visitDate).getTime() : NaN;
+    return Number.isNaN(t) ? -Infinity : t;
+  };
+  return visits
+    .filter(visit => byId.has(visit.id))
+    .sort((a, b) => time(b) - time(a))
+    .slice(0, limit)
+    .map(visit => ({ point: byId.get(visit.id)!, visitDate: visit.visitDate }));
+};
+
+/** Percentuale dei luoghi visitati sul totale, con un decimale (0 se non ci sono luoghi). */
+export const visitedShare = (visited: number, total: number): number =>
+  total > 0 ? Math.round((visited / total) * 1000) / 10 : 0;
+
+/** "0,3%" sotto il 10%, "42%" sopra: con ~2000 luoghi le prime visite non devono sembrare zero. */
+export const formatShare = (share: number): string =>
+  `${share > 0 && share < 10 ? share.toFixed(1).replace('.', ',') : Math.round(share)}%`;
+
+/** Anni con almeno una visita, dal più recente. */
+export const yearsWithVisits = (visitsByYear: Record<number, number>): number[] =>
+  Object.keys(visitsByYear)
+    .map(Number)
+    .sort((a, b) => b - a);

@@ -16,17 +16,17 @@ FAInder è un'app Android/iOS per gli iscritti al FAI e per chi è curioso del p
 
 ## Cosa fa
 
-- **Mappa** dei luoghi intorno a te, con ricerca per località o indirizzo e filtri per categoria.
-- **Scheda del luogo** con una breve descrizione, il link alla pagina ufficiale FAI e le indicazioni in Google Maps.
+- **Mappa** dei luoghi intorno a te (nativa, con cluster), con ricerca per nome del luogo o indirizzo e filtri per categoria.
+- **Scheda del luogo** (bottom sheet) con la descrizione, la data della visita modificabile, il link alla pagina ufficiale FAI e le indicazioni nella tua app di mappe.
 - **Check-in**: segna un luogo come visitato, preferito o non interessante; ogni stato ha il suo colore sulla mappa e il suo elenco.
-- **Tessera**: tieni a portata di mano il PDF o la foto della tua tessera FAI.
-- **Statistiche**: visite per anno, categorie e stagione preferite.
+- **Tessera**: dal menu laterale apri al volo la tua tessera FAI in Google Wallet.
+- **Statistiche**: visite per anno, categorie e stagioni preferite, visite più recenti.
 
 Tutto quello che segni resta sul telefono. Non c'è account e non c'è server.
 
 ## Stato
 
-Versione 1.0, sviluppata e provata su Android. Lo stesso codice si può compilare per iOS, ma non è distribuita una build iOS. La schermata delle statistiche è la parte più recente e la meno rifinita.
+Versione 2.0: revamp completo di UI/UX su Expo SDK 58 seguendo il linguaggio di design FAI ([docs/DESIGN.md](docs/DESIGN.md)), con mappa nativa MapLibre. Sviluppata e provata su Android. Lo stesso codice si può compilare per iOS, ma non è distribuita una build iOS.
 
 ## Provala
 
@@ -45,13 +45,13 @@ Il resto è in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (in inglese).
 
 ## Com'è fatta
 
-- **App**: React Native con Expo (SDK 54) ed Expo Router, in TypeScript.
-- **Mappa**: Leaflet con le mappe di OpenStreetMap dentro una WebView; app e mappa si scambiano messaggi per aggiornare i segnaposto senza ricaricare. La ricerca degli indirizzi usa Nominatim. Nessuna chiave API.
-- **Archiviazione**: AsyncStorage per visite, preferiti, filtri e tessera.
+- **App**: React Native con Expo (SDK 58) ed Expo Router, in TypeScript.
+- **Mappa**: MapLibre nativo (`@maplibre/maplibre-react-native`) con le tile vettoriali di OpenFreeMap (OpenMapTiles + dati OpenStreetMap); i luoghi sono una source GeoJSON con cluster, disegnati con il marchio FAI nel colore del loro stato (visitato, preferito…); un check-in aggiorna solo i dati della source e non sposta la mappa. La camera resta sull'Italia (isole comprese, zoom minimo 5). La ricerca degli indirizzi usa Nominatim, limitata all'Italia. Nessuna chiave API.
+- **Archiviazione**: AsyncStorage per visite, preferiti e filtri.
 - **Dati**: uno script Python legge due endpoint pubblici del FAI e scrive `data/beni-fai.json`; una GitHub Action lo esegue ogni notte e salva il file quando cambia. L'app scarica il file da questo repository e, senza rete, usa la copia inclusa.
 - **Test**: la logica di filtri, visite e statistiche sta in `lib/` ed è coperta da Jest; lo script dei dati da pytest. La CI esegue lint, controllo dei tipi e test a ogni pull request.
 
-I dettagli sui dati sono in [docs/DATA.md](docs/DATA.md) (in inglese).
+I dettagli sui dati sono in [docs/DATA.md](docs/DATA.md) (in inglese). Il linguaggio visivo (colori, tipografia, componenti) è descritto in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Sui dati
 

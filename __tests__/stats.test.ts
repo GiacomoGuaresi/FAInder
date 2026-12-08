@@ -1,14 +1,19 @@
+import { describe, expect, it } from '@jest/globals';
 import {
   computeCategoryStats,
   computeSeasonStats,
   countVisitsByYear,
   filterVisibleIds,
   filterVisibleVisits,
+  recentVisits,
   seasonOfMonth,
   topCategories,
   topPlacesByYear,
   topSeason,
   UNCATEGORIZED,
+  formatShare,
+  visitedShare,
+  yearsWithVisits,
 } from '@/lib/stats';
 import { FaiPoint, VisitedPlace } from '@/lib/types';
 
@@ -119,5 +124,30 @@ describe('stagioni', () => {
   it('a parità (anche senza visite) vince l\'ultima nell\'ordine', () => {
     expect(topSeason({ Primavera: 0, Estate: 0, Autunno: 0, Inverno: 0 })).toBe('Inverno');
     expect(topSeason({ Primavera: 2, Estate: 2, Autunno: 0, Inverno: 0 })).toBe('Estate');
+  });
+});
+
+describe('recentVisits / visitedShare / yearsWithVisits', () => {
+  it('orders by date descending with undated visits last and drops unknown places', () => {
+    const result = recentVisits([visit(1, on(2025, 3)), visit(2), visit(3, on(2026, 5)), visit(99, on(2026, 6))], points, 5);
+    expect(result.map(r => r.point.id)).toEqual([3, 1, 2]);
+    expect(recentVisits([visit(1, on(2025, 3)), visit(3, on(2026, 5))], points, 1).map(r => r.point.id)).toEqual([3]);
+  });
+
+  it('computes the visited share as a rounded percentage', () => {
+    expect(visitedShare(0, 0)).toBe(0);
+    expect(visitedShare(1, 3)).toBe(33.3);
+    expect(visitedShare(3, 3)).toBe(100);
+    expect(visitedShare(5, 1989)).toBe(0.3);
+  });
+
+  it('formats small shares with one decimal', () => {
+    expect(formatShare(0)).toBe('0%');
+    expect(formatShare(0.3)).toBe('0,3%');
+    expect(formatShare(33.3)).toBe('33%');
+  });
+
+  it('lists years from the most recent', () => {
+    expect(yearsWithVisits({ 2024: 1, 2026: 2, 2025: 1 })).toEqual([2026, 2025, 2024]);
   });
 });

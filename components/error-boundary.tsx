@@ -1,5 +1,8 @@
-import React, { Component, ReactNode } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { colors, fonts, spacing, typography } from '@/constants/theme';
+import { Button } from '@/components/ui';
 
 interface Props {
   children: ReactNode;
@@ -7,46 +10,35 @@ interface Props {
 }
 
 interface State {
-  hasError: boolean;
-  error?: Error;
+  error: Error | null;
 }
 
+/** Ultima rete di sicurezza: mostra un messaggio e un pulsante per riprovare a renderizzare. */
 export class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
-    super(props);
-    this.state = { hasError: false };
-  }
+  state: State = { error: null };
 
   static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
+    return { error };
   }
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo);
   }
 
   render() {
-    if (this.state.hasError) {
-      if (this.props.fallback) {
-        return this.props.fallback;
-      }
+    if (!this.state.error) return this.props.children;
+    if (this.props.fallback) return this.props.fallback;
 
-      return (
-        <View style={styles.container}>
-          <Text style={styles.title}>Qualcosa è andato storto</Text>
-          <Text style={styles.subtitle}>
-            Riavvia l'app e prova ancora
-          </Text>
-          {__DEV__ && this.state.error && (
-            <Text style={styles.errorText}>
-              {this.state.error.toString()}
-            </Text>
-          )}
-        </View>
-      );
-    }
-
-    return this.props.children;
+    return (
+      <View style={styles.container}>
+        <Text style={styles.title} accessibilityRole="header">
+          Qualcosa è andato storto
+        </Text>
+        <Text style={styles.subtitle}>Riprova; se il problema continua, riavvia l&apos;app.</Text>
+        <Button label="Riprova" variant="outline" icon="refresh" onPress={() => this.setState({ error: null })} style={styles.button} />
+        {__DEV__ ? <Text style={styles.errorText}>{this.state.error.toString()}</Text> : null}
+      </View>
+    );
   }
 }
 
@@ -55,25 +47,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
-    backgroundColor: '#f5f5f5',
+    padding: spacing.xxl,
+    backgroundColor: colors.page,
+    gap: spacing.s,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 8,
-    color: '#333',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
-  },
-  errorText: {
-    fontSize: 12,
-    color: '#ff0000',
-    marginTop: 16,
-    textAlign: 'center',
-    fontFamily: 'monospace',
-  },
+  title: { ...typography.h2, color: colors.ink, textAlign: 'center' },
+  subtitle: { ...typography.body, color: colors.ink2, textAlign: 'center' },
+  button: { marginTop: spacing.m },
+  errorText: { ...typography.caption, fontFamily: fonts.sans, color: colors.muted, marginTop: spacing.m, textAlign: 'center' },
 });

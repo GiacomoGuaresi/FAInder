@@ -1,3 +1,4 @@
+import { describe, expect, it } from '@jest/globals';
 import { decodeHtmlEntities, truncateText } from '@/lib/text';
 
 describe('decodeHtmlEntities', () => {
