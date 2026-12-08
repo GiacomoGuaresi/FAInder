@@ -26,7 +26,7 @@ Everything you mark stays on your phone. There is no account and no server.
 
 ## Status
 
-Version 2.0: a full UI/UX revamp on Expo SDK 58 following the FAI design language ([docs/DESIGN.md](docs/DESIGN.md)), with a native MapLibre map. Developed and tested on Android. The same code can be built for iOS, but no iOS build is distributed. The screenshots above are from version 1.0 and will be refreshed.
+Version 2.0: a full UI/UX revamp on Expo SDK 58 following the FAI design language ([docs/DESIGN.md](docs/DESIGN.md)), with a native MapLibre map. Developed and tested on Android. The same code can be built for iOS, but no iOS build is distributed.
 
 ## Try it
 

@@ -26,7 +26,7 @@ Tutto quello che segni resta sul telefono. Non c'è account e non c'è server.
 
 ## Stato
 
-Versione 2.0: revamp completo di UI/UX su Expo SDK 58 seguendo il linguaggio di design FAI ([docs/DESIGN.md](docs/DESIGN.md)), con mappa nativa MapLibre. Sviluppata e provata su Android. Lo stesso codice si può compilare per iOS, ma non è distribuita una build iOS. Gli screenshot qui sopra sono della versione 1.0 e verranno aggiornati.
+Versione 2.0: revamp completo di UI/UX su Expo SDK 58 seguendo il linguaggio di design FAI ([docs/DESIGN.md](docs/DESIGN.md)), con mappa nativa MapLibre. Sviluppata e provata su Android. Lo stesso codice si può compilare per iOS, ma non è distribuita una build iOS.
 
 ## Provala
 
