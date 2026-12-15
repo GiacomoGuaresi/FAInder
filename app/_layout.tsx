@@ -18,6 +18,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 import { ErrorBoundary } from '@/components/error-boundary';
 import { colors, fonts } from '@/constants/theme';
+import { MembershipProvider } from '@/contexts/MembershipContext';
 import { CategoryProvider } from '@/contexts/CategoryContext';
 import { PlaceSheetProvider } from '@/contexts/PlaceSheetContext';
 import { PlacesProvider } from '@/contexts/PlacesContext';
@@ -67,31 +68,34 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <ErrorBoundary>
         <PlacesProvider>
-          <CategoryProvider>
-            <ThemeProvider value={theme}>
-              <BottomSheetModalProvider>
-                <PlaceSheetProvider>
-                  <Stack
-                    screenOptions={{
-                      headerStyle: { backgroundColor: colors.page },
-                      headerTintColor: colors.ink,
-                      headerTitleAlign: 'center',
-                      headerTitleStyle: { fontFamily: fonts.serifBold, fontSize: 20 },
-                      headerBackButtonDisplayMode: 'minimal',
-                      headerShadowVisible: true,
-                      contentStyle: { backgroundColor: colors.page },
-                    }}
-                  >
-                    <Stack.Screen name="index" options={{ headerShown: false }} />
-                    <Stack.Screen name="luoghi/[kind]" options={{ title: 'Luoghi' }} />
-                    <Stack.Screen name="statistiche" options={{ title: 'Statistiche' }} />
-                    <Stack.Screen name="about" options={{ title: 'Informazioni' }} />
-                  </Stack>
-                  <StatusBar style="dark" />
-                </PlaceSheetProvider>
-              </BottomSheetModalProvider>
-            </ThemeProvider>
-          </CategoryProvider>
+          <MembershipProvider>
+            <CategoryProvider>
+              <ThemeProvider value={theme}>
+                <BottomSheetModalProvider>
+                  <PlaceSheetProvider>
+                    <Stack
+                      screenOptions={{
+                        headerStyle: { backgroundColor: colors.page },
+                        headerTintColor: colors.ink,
+                        headerTitleAlign: 'center',
+                        headerTitleStyle: { fontFamily: fonts.serifBold, fontSize: 20 },
+                        headerBackButtonDisplayMode: 'minimal',
+                        headerShadowVisible: true,
+                        contentStyle: { backgroundColor: colors.page },
+                      }}
+                    >
+                      <Stack.Screen name="index" options={{ headerShown: false }} />
+                      <Stack.Screen name="luoghi/[kind]" options={{ title: 'Luoghi' }} />
+                      <Stack.Screen name="tessera" options={{ title: 'La mia tessera' }} />
+                      <Stack.Screen name="statistiche" options={{ title: 'Statistiche' }} />
+                      <Stack.Screen name="about" options={{ title: 'Informazioni' }} />
+                    </Stack>
+                    <StatusBar style="dark" />
+                  </PlaceSheetProvider>
+                </BottomSheetModalProvider>
+              </ThemeProvider>
+            </CategoryProvider>
+          </MembershipProvider>
         </PlacesProvider>
       </ErrorBoundary>
     </GestureHandlerRootView>

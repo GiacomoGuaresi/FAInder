@@ -10,8 +10,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, IconButton } from '@/components/ui';
 import { colors, motion, spacing, typography } from '@/constants/theme';
+import { useMembership } from '@/contexts/MembershipContext';
 import { usePlaces } from '@/contexts/PlacesContext';
 import { FAI_WEBSITE_URL } from '@/lib/constants';
+import { expiryNotice } from '@/lib/membership';
 import { ListKind } from '@/lib/places';
 import { openGoogleWallet } from '@/lib/wallet';
 
@@ -28,7 +30,9 @@ interface MenuItem {
   icon: ComponentProps<typeof Ionicons>['name'];
   label: string;
   list?: ListKind;
-  href?: '/statistiche' | '/about';
+  href?: '/statistiche' | '/about' | '/tessera';
+  /** Avviso breve a destra della voce (es. tessera in scadenza). */
+  notice?: string | null;
   /** Azione che porta fuori dall'app (mostra l'icona di link esterno). */
   action?: () => void;
 }
@@ -39,6 +43,8 @@ const DIARY_ITEMS: MenuItem[] = [
   { icon: 'eye-off-outline', label: 'Non mi interessano', list: 'non-interessati' },
   { icon: 'map-outline', label: 'Tutti gli altri luoghi', list: 'altri' },
 ];
+
+const MEMBERSHIP_ITEM: MenuItem = { icon: 'card-outline', label: 'La mia tessera', href: '/tessera' };
 
 const CARD_ITEMS: MenuItem[] = [
   {
@@ -62,6 +68,9 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { counts } = usePlaces();
+  const { membership } = useMembership();
+  // Ricalcolato a ogni apertura del menu: l'avviso compare solo nell'ultimo mese o a tessera scaduta
+  const membershipNotice = open ? expiryNotice(membership.expiry, new Date()) : null;
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -99,13 +108,16 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
       <Pressable
         key={item.label}
         accessibilityRole="button"
-        accessibilityLabel={count === undefined ? item.label : `${item.label}, ${count}`}
+        accessibilityLabel={[item.label, count, item.notice].filter(part => part !== undefined && part !== null).join(', ')}
         accessibilityHint={item.action ? 'Apre un\'altra app' : undefined}
         onPress={() => navigate(item)}
         style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
       >
         <Ionicons name={item.icon} size={22} color={colors.white} />
-        <Text style={styles.itemLabel}>{item.label}</Text>
+        <View style={styles.itemText}>
+          <Text style={styles.itemLabel}>{item.label}</Text>
+          {item.notice ? <Text style={styles.itemNotice}>{item.notice}</Text> : null}
+        </View>
         {count !== undefined ? <Text style={styles.itemCount}>{count}</Text> : null}
         {item.action ? <Ionicons name="open-outline" size={18} color={colors.mutedDark} /> : null}
       </Pressable>
@@ -132,7 +144,7 @@ export function SideMenu({ open, onClose }: SideMenuProps) {
         <View style={styles.group}>{DIARY_ITEMS.map(renderItem)}</View>
 
         <Text style={styles.sectionLabel}>Tessera FAI</Text>
-        <View style={styles.group}>{CARD_ITEMS.map(renderItem)}</View>
+        <View style={styles.group}>{[{ ...MEMBERSHIP_ITEM, notice: membershipNotice }, ...CARD_ITEMS].map(renderItem)}</View>
 
         <Text style={styles.sectionLabel}>App</Text>
         <View style={styles.group}>{APP_ITEMS.map(renderItem)}</View>
@@ -215,14 +227,20 @@ const styles = StyleSheet.create({
   itemPressed: {
     opacity: 0.7,
   },
+  itemText: {
+    flex: 1,
+  },
   itemLabel: {
     ...typography.bodyMedium,
     color: colors.white,
-    flex: 1,
   },
   itemCount: {
     ...typography.labelSmall,
     color: colors.mutedDark,
+  },
+  itemNotice: {
+    ...typography.labelSmall,
+    color: colors.white,
   },
   spacer: {
     flex: 1,

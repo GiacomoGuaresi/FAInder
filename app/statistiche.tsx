@@ -4,13 +4,14 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { BarRow, Section, StatNumber } from '@/components/stats';
-import { AppText, Card, Chip, EmptyState, Label, Screen, SectionGreen, Skeleton, Title } from '@/components/ui';
+import { AppText, Button, Card, Chip, EmptyState, Label, Screen, SectionGreen, Skeleton, Title } from '@/components/ui';
 import { colors, spacing } from '@/constants/theme';
 import { useCategoryContext } from '@/contexts/CategoryContext';
 import { usePlaceSheet } from '@/contexts/PlaceSheetContext';
 import { usePlaces } from '@/contexts/PlacesContext';
 import { formatVisitDate } from '@/lib/dates';
 import { filterVisiblePoints } from '@/lib/filters';
+import { formatEuro } from '@/lib/money';
 import {
   computeCategoryStats,
   computeSeasonStats,
@@ -19,8 +20,10 @@ import {
   filterVisibleIds,
   filterVisibleVisits,
   recentVisits,
+  savingsByYear,
   type Season,
   topCategories,
+  totalSavings,
   visitedShare,
   visitYear,
   yearsWithVisits,
@@ -57,6 +60,10 @@ export default function StatisticheScreen() {
     [visiblePoints, yearVisits, favorites, user.notInterested]
   );
   const seasons = useMemo(() => computeSeasonStats(yearVisits, now), [yearVisits, now]);
+  const saved = useMemo(() => totalSavings(yearVisits), [yearVisits]);
+  const savedVisits = useMemo(() => yearVisits.filter(visit => visit.savedCents).length, [yearVisits]);
+  const savedByYear = useMemo(() => savingsByYear(visits, now), [visits, now]);
+  const savingYears = useMemo(() => yearsWithVisits(savedByYear), [savedByYear]);
   const recent = useMemo(() => recentVisits(yearVisits, places, 5), [yearVisits, places]);
 
   if (hydrating) {
@@ -86,6 +93,7 @@ export default function StatisticheScreen() {
   const maxCategory = categories[0]?.[1].visited ?? 0;
   const maxSeason = Math.max(...SEASONS.map(season => seasons[season.name]));
   const maxYear = Math.max(...years.map(year => visitsByYear[year]));
+  const maxSavingYear = Math.max(0, ...savingYears.map(year => savedByYear[year]));
 
   return (
     <Screen>
@@ -130,6 +138,25 @@ export default function StatisticheScreen() {
             </Section>
           ) : null}
 
+          {saved > 0 ? (
+            <Section title="Quanto hai risparmiato">
+              <View style={styles.saved} accessibilityLabel={`Risparmiati ${formatEuro(saved)} in ${savedVisits} ${savedVisits === 1 ? 'visita' : 'visite'}`}>
+                <AppText variant="number" color={colors.ink}>
+                  {formatEuro(saved)}
+                </AppText>
+                <Label variant="labelSmall">
+                  con la tessera, in {savedVisits} {savedVisits === 1 ? 'visita' : 'visite'}
+                </Label>
+              </View>
+              {selectedYear === null && savingYears.length > 1
+                ? savingYears.map(year => (
+                    <BarRow key={year} label={String(year)} value={savedByYear[year]} max={maxSavingYear} valueLabel={formatEuro(savedByYear[year])} />
+                  ))
+                : null}
+              <Button label="La mia tessera" variant="link" onPress={() => router.push('/tessera')} style={styles.savedLink} />
+            </Section>
+          ) : null}
+
           {recent.length > 0 ? (
             <Section title="Le visite più recenti">
               {recent.map(({ point, visitDate }) => {
@@ -166,6 +193,8 @@ const styles = StyleSheet.create({
   numbers: { flexDirection: 'row', justifyContent: 'center', gap: spacing.l, flexWrap: 'wrap' },
   body: { padding: spacing.m, gap: spacing.xl },
   years: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, justifyContent: 'center' },
+  saved: { alignItems: 'center', gap: spacing.xs },
+  savedLink: { alignSelf: 'center' },
   recentCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
   recentText: { flex: 1, gap: spacing.xs },
   footer: { textAlign: 'center' },

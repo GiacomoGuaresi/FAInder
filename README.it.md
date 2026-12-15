@@ -20,7 +20,8 @@ FAInder è un'app Android/iOS per gli iscritti al FAI e per chi è curioso del p
 - **Scheda del luogo** (bottom sheet) con la descrizione, la data della visita modificabile, il link alla pagina ufficiale FAI e le indicazioni nella tua app di mappe.
 - **Check-in**: segna un luogo come visitato, preferito o non interessante; ogni stato ha il suo colore sulla mappa e il suo elenco.
 - **Tessera**: dal menu laterale apri al volo la tua tessera FAI in Google Wallet.
-- **Statistiche**: visite per anno, categorie e stagioni preferite, visite più recenti.
+- **Risparmio**: annota quanto ti ha fatto risparmiare la tessera a ogni visita e scopri se l'iscrizione si è ripagata prima della scadenza.
+- **Statistiche**: visite per anno, categorie e stagioni preferite, risparmio, visite più recenti.
 
 Tutto quello che segni resta sul telefono. Non c'è account e non c'è server.
 

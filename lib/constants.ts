@@ -4,6 +4,8 @@ export const VISITED_STORAGE_KEY = 'fai_visited_places';
 export const FAVORITES_STORAGE_KEY = 'fai_favorites_places';
 export const NOT_INTERESTED_STORAGE_KEY = 'fai_not_interested_places';
 export const CARD_STORAGE_KEY = 'fai_card_pdf';
+/** Scadenza e costo della tessera, inseriti a mano (la vecchia chiave qui sopra era il PDF, ora rimosso). */
+export const MEMBERSHIP_STORAGE_KEY = 'fai_membership';
 
 export const FAI_WEBSITE_URL = 'https://www.fondoambiente.it/';
 export const GITHUB_URL = 'https://github.com/GiacomoGuaresi/FAInder';

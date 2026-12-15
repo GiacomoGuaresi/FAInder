@@ -7,12 +7,15 @@ import { FaiPoint, PlaceStatus } from './types';
 export interface UserPlacesState {
   /** id → data ISO della visita ('' se non nota) */
   visited: Map<number, string>;
+  /** id → risparmio della visita in centesimi; solo per luoghi visitati */
+  savings: Map<number, number>;
   favorites: Set<number>;
   notInterested: Set<number>;
 }
 
 export const emptyUserState = (): UserPlacesState => ({
   visited: new Map(),
+  savings: new Map(),
   favorites: new Set(),
   notInterested: new Set(),
 });
@@ -21,6 +24,7 @@ export type UserPlacesAction =
   | { type: 'hydrate'; state: UserPlacesState }
   | { type: 'toggleVisited'; id: number; now: Date }
   | { type: 'setVisitDate'; id: number; date: Date }
+  | { type: 'setVisitSaving'; id: number; cents: number | null }
   | { type: 'toggleFavorite'; id: number }
   | { type: 'toggleNotInterested'; id: number };
 
@@ -32,6 +36,12 @@ export const userPlacesReducer = (state: UserPlacesState, action: UserPlacesActi
       const visited = new Map(state.visited);
       if (visited.has(action.id)) {
         visited.delete(action.id);
+        // Tolta la visita, il suo risparmio non ha più senso
+        if (state.savings.has(action.id)) {
+          const savings = new Map(state.savings);
+          savings.delete(action.id);
+          return { ...state, visited, savings };
+        }
       } else {
         visited.set(action.id, action.now.toISOString());
       }
@@ -44,6 +54,18 @@ export const userPlacesReducer = (state: UserPlacesState, action: UserPlacesActi
       const visited = new Map(state.visited);
       visited.set(action.id, action.date.toISOString());
       return { ...state, visited };
+    }
+    case 'setVisitSaving': {
+      if (!state.visited.has(action.id)) {
+        return state;
+      }
+      const savings = new Map(state.savings);
+      if (action.cents && action.cents > 0) {
+        savings.set(action.id, action.cents);
+      } else {
+        savings.delete(action.id);
+      }
+      return { ...state, savings };
     }
     case 'toggleFavorite':
       return { ...state, favorites: toggleInSet(state.favorites, action.id) };

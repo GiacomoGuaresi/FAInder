@@ -143,6 +143,20 @@ export const recentVisits = (
     .map(visit => ({ point: byId.get(visit.id)!, visitDate: visit.visitDate }));
 };
 
+/** Somma dei risparmi annotati sulle visite, in centesimi. */
+export const totalSavings = (visits: VisitedPlace[]): number =>
+  visits.reduce((sum, visit) => sum + (visit.savedCents ?? 0), 0);
+
+/** Risparmio per anno solare, in centesimi; compaiono solo gli anni con almeno un importo. */
+export const savingsByYear = (visits: VisitedPlace[], now: Date): Record<number, number> =>
+  visits.reduce((acc, visit) => {
+    if (visit.savedCents) {
+      const year = visitYear(visit, now);
+      acc[year] = (acc[year] || 0) + visit.savedCents;
+    }
+    return acc;
+  }, {} as Record<number, number>);
+
 /** Percentuale dei luoghi visitati sul totale, con un decimale (0 se non ci sono luoghi). */
 export const visitedShare = (visited: number, total: number): number =>
   total > 0 ? Math.round((visited / total) * 1000) / 10 : 0;

@@ -39,6 +39,7 @@ app/                 screens (Expo Router)
   _layout.tsx          fonts, providers, root stack with themed headers
   index.tsx            the map (home): header, side menu, search, filters
   luoghi/[kind].tsx    lists (visitati, preferiti, non-interessati, altri), pushed from the menu
+  tessera.tsx          card expiry and cost, savings against the cost of the card
   statistiche.tsx, about.tsx
 lib/                 logic without React: places state and lists, data loading, GeoJSON for the map, filters, visits, statistics, text helpers
 __tests__/           Jest tests for lib/
@@ -60,7 +61,8 @@ All in AsyncStorage:
 
 | Key | Content |
 | --- | --- |
-| `fai_visited_places` | `[{ "id": 123, "visitDate": "2026-02-14T10:00:00.000Z" }]`. Older versions stored a plain array of ids; `lib/visited.ts` reads both. |
+| `fai_visited_places` | `[{ "id": 123, "visitDate": "2026-02-14T10:00:00.000Z", "savedCents": 1250 }]`. `savedCents` (what the card saved on that visit, in euro cents) is optional. Older versions stored a plain array of ids; `lib/visited.ts` reads both. |
+| `fai_membership` | `{ "expiry": "2027-03-31", "costCents": 3900 }`, both optional: expiry day and yearly cost of the card, typed in on the "La mia tessera" screen (`lib/membership.ts`). |
 | `fai_favorites_places` | array of place ids |
 | `fai_not_interested_places` | array of place ids |
 | `fai_category_filters`, `fai_hidden_categories` | arrays of category ids |

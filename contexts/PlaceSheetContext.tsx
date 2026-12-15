@@ -80,6 +80,10 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
         enableDynamicSizing
         maxDynamicContentSize={height * 0.88}
         enablePanDownToClose
+        // Il campo del risparmio non deve finire sotto la tastiera
+        keyboardBehavior="interactive"
+        keyboardBlurBehavior="restore"
+        android_keyboardInputMode="adjustResize"
         backdropComponent={SheetBackdrop}
         backgroundStyle={sheetStyles.background}
         handleIndicatorStyle={sheetStyles.handle}
@@ -88,7 +92,7 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
           setCurrent(null);
         }}
       >
-        <BottomSheetScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.l }}>
+        <BottomSheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + spacing.l }}>
           {place ? <PlaceSheet key={place.id} place={place} onShowOnMap={current?.fromList ? showOnMap : undefined} /> : null}
         </BottomSheetScrollView>
       </BottomSheetModal>

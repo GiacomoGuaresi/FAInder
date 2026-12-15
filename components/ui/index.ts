@@ -1,3 +1,4 @@
+export { AmountField, type AmountFieldProps } from './AmountField';
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { Chip } from './Chip';

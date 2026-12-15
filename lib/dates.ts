@@ -6,6 +6,10 @@ export const formatVisitDate = (iso: string | undefined): string | null => {
   return date.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
+/** Giorno leggibile ("12 mag 2026") da una data già nel fuso locale. */
+export const formatDay = (date: Date): string =>
+  date.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
+
 /** Data come oggetto, o oggi se la visita non ha una data valida. */
 export const visitDateOrToday = (iso: string | undefined, now: Date = new Date()): Date => {
   if (!iso) return now;
