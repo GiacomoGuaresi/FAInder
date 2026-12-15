@@ -1302,6 +1302,20 @@
     ]
   },
   {
+    "id": 122623,
+    "title": "BIO CANTINA SOCIALE",
+    "lat": 42.219696,
+    "lng": 14.2692503,
+    "url": "https://fondoambiente.it/luoghi/bio-cantina-sociale",
+    "description": "Per iscritti FAI 20% di riduzione sui prodotto della Bio Cantina Sociale Orsognariduzione sull&#39;acquisto di vino in bottiglia nei punti vendita BIOVinerie esclusa la Bag in box e fino ad un massimo di 500 &euro; DESCRIZIONE Scegliere BIO Cantina {Sociale} Orsogna significa scegliere un vino che rispetta la terra, sostiene la comunit&agrave; e guarda al futuro.",
+    "categories": [
+      {
+        "id": 13,
+        "name": "Comprare prodotti tipici"
+      }
+    ]
+  },
+  {
     "id": 105879,
     "title": "TORRE DELLA LOGGIA",
     "lat": 42.32619,
@@ -2290,6 +2304,34 @@
     ]
   },
   {
+    "id": 122616,
+    "title": "L'OFFICINA DELLE INVENZIONI LA CASA DI ARAGO DESIGN",
+    "lat": 42.4612958,
+    "lng": 14.20941,
+    "url": "https://fondoambiente.it/luoghi/l-officina-delle-invenzioni-la-casa-di-arago-design",
+    "description": "Per iscritti FAI riduzione dal 5 al 10% per gli acquisti presso L&#39;Officina delle Invenzioni la casa di Arago Design, Pescara DESCRIZIONE Arago Design prende metaforicamente il nome dal noto scienziato francese Fran&ccedil;ois Arago, vissuto nel IXX secolo che comp&igrave;, tra gli altri, studi sui meccanismi di visione dell&rsquo;occhio. Per mezzo del concetto di sguardo periferico dimostr&ograve; che la parte pi&ugrave; esterna della retina &egrave; quella sensibile alla luce. Pertanto, se si vogliono osservare fonti luminose deboli, come le stelle pi&ugrave; piccole e lontane, non bisogna guardarle direttamente ma spostare lo sguardo in una zona adiacente. Le implicazioni metaforiche e poetiche di questa scoperta, sono alla base dello spirito di Arago Design. La difficile identificazione delle sue potenzialit&agrave; creative non consente di definire un&rsquo;etichetta univoca e Arago Design (cos&igrave; come in genere l&#39;uomo!) e&#39; molto pi&ugrave; di quello che appare.",
+    "categories": [
+      {
+        "id": 13,
+        "name": "Comprare prodotti tipici"
+      }
+    ]
+  },
+  {
+    "id": 122622,
+    "title": "LIBRERIA DANNUNZIANA",
+    "lat": 42.4615912,
+    "lng": 14.2028427,
+    "url": "https://fondoambiente.it/luoghi/libreria-dannunziana",
+    "description": "Per iscritti FAI riduzione del 15% per gli acquisti presso la Libreria Dannunziana di PescaraDESCRIZIONE Di fianco alla casa natale del celebre Gabriele D&#39;Annunzio, apre la Libreria Dannunziana. Accanto ai libri, il nuovo &ldquo;salotto culturale&rdquo; ospita anche una sezione dedicata all&rsquo;artigianato locale: piccoli oggetti, ceramiche, lavorazioni artistiche e prodotti legati all&rsquo;immaginario dannunziano e alla tradizione abruzzese, pensati come ricordo di viaggio ma anche come modo concreto per sostenere il lavoro degli artigiani del territorio.&nbsp; &nbsp;",
+    "categories": [
+      {
+        "id": 12,
+        "name": "Leggere"
+      }
+    ]
+  },
+  {
     "id": 122203,
     "title": "TENUTA TRE GEMME IN CENTRO E A MARE",
     "lat": 42.4694291,
@@ -2500,20 +2542,6 @@
       {
         "id": 13,
         "name": "Comprare prodotti tipici"
-      }
-    ]
-  },
-  {
-    "id": 105243,
-    "title": "IL MUSEO IMMERSIVO DELLA BRUNA",
-    "lat": 45.4459392,
-    "lng": 9.240576,
-    "url": "https://fondoambiente.it/luoghi/il-museo-immersivo-della-bruna",
-    "description": "Per gli iscritti FAi riduzione del biglietto di ingresso, 5 euro invece che 6 euro, per la visita al Museo Immersivo della Bruna a Matera Il museo nasce nel contesto di una citt&agrave; gi&agrave; sito Unesco dal 1993 e Capitale Europea della cultura per il 2019 che ha avviato un percorso di valorizzazione delle proprie radici di antico popolo di contadini e pastori. Il rito dello strazzo &egrave; la cifra di un popolo che nei secoli ha coltivato la bellezza, addestrando le mani callose e stanche di lavoro su una terra dura e arida della murgia a maneggiare carta, colla e foglia d&rsquo;oro per costruire manufatti di cartapesta che, attraversando la citt&agrave;, ricordassero a tutti che non ci si affeziona alle cose: essi sono solo strumenti che servono a veicolare valori universali. Si raccontano cos&igrave; le origini della festa e della storia di Matera guidando il visitatore in un percorso multimediale immersivo, emozionante e coinvolgente. Il sito ospiter&agrave; un&rsquo;area shopping di prodotti manufatti di cartapesta e di riciclo creativo e artistico: la cartapesta ha il valore aggiunto di essere un&rsquo;arte povera ed antica, che risulta modernissima in una societ&agrave; che sta provando a convertire il consumo in passione per il recupero, lo stesso che avevano i nostri padri contadini. Un riciclo non solo dei materiali ma il virtuoso recupero e riciclo dei valori.",
-    "categories": [
-      {
-        "id": 8,
-        "name": "Visitare luoghi d'arte"
       }
     ]
   },
@@ -2808,6 +2836,20 @@
       {
         "id": 9,
         "name": "Soggiornare e mangiare"
+      }
+    ]
+  },
+  {
+    "id": 105243,
+    "title": "IL MUSEO IMMERSIVO DELLA BRUNA",
+    "lat": 40.6678793,
+    "lng": 16.6033364,
+    "url": "https://fondoambiente.it/luoghi/il-museo-immersivo-della-bruna",
+    "description": "Per gli iscritti FAi riduzione del biglietto di ingresso, 5 euro invece che 6 euro, per la visita al Museo Immersivo della Bruna a Matera Il museo nasce nel contesto di una citt&agrave; gi&agrave; sito Unesco dal 1993 e Capitale Europea della cultura per il 2019 che ha avviato un percorso di valorizzazione delle proprie radici di antico popolo di contadini e pastori. Il rito dello strazzo &egrave; la cifra di un popolo che nei secoli ha coltivato la bellezza, addestrando le mani callose e stanche di lavoro su una terra dura e arida della murgia a maneggiare carta, colla e foglia d&rsquo;oro per costruire manufatti di cartapesta che, attraversando la citt&agrave;, ricordassero a tutti che non ci si affeziona alle cose: essi sono solo strumenti che servono a veicolare valori universali. Si raccontano cos&igrave; le origini della festa e della storia di Matera guidando il visitatore in un percorso multimediale immersivo, emozionante e coinvolgente. Il sito ospiter&agrave; un&rsquo;area shopping di prodotti manufatti di cartapesta e di riciclo creativo e artistico: la cartapesta ha il valore aggiunto di essere un&rsquo;arte povera ed antica, che risulta modernissima in una societ&agrave; che sta provando a convertire il consumo in passione per il recupero, lo stesso che avevano i nostri padri contadini. Un riciclo non solo dei materiali ma il virtuoso recupero e riciclo dei valori.",
+    "categories": [
+      {
+        "id": 8,
+        "name": "Visitare luoghi d'arte"
       }
     ]
   },
@@ -5390,6 +5432,20 @@
       {
         "id": 14,
         "name": "Partecipare a corsi o escursioni"
+      }
+    ]
+  },
+  {
+    "id": 122649,
+    "title": "LABORATORIO DELLE ARTI",
+    "lat": 40.793509,
+    "lng": 14.0467789,
+    "url": "https://fondoambiente.it/luoghi/laboratorio-delle-arti",
+    "description": "Per iscritti FAI riduzione del 20% per i servizi e gli spettacoli del LABORATORIO DELLE ARTI a Monte Procida Il Laboratorio delle Arti &egrave; uno spazio culturale e teatrale situato a Monte di Procida, nel cuore dei Campi Flegrei, in un territorio dalla straordinaria ricchezza paesaggistica, storica e culturale, affacciato sul mare e sull&rsquo;isola di Procida. Gestito dall&rsquo;associazione culturale ARCH&Egrave; &ndash; APS, il Laboratorio nasce con l&#39;obiettivo di diventare un punto di riferimento per la vita culturale del territorio, un luogo aperto alla comunit&agrave; e alle diverse forme di espressione artistica, dove il teatro incontra la musica, la danza, la formazione e la partecipazione. Lo spazio ospita una programmazione teatrale che accoglie compagnie, artisti e progetti provenienti dal territorio e da altre esperienze nazionali. &nbsp; Accanto alla stagione di spettacoli, il Laboratorio promuove attivit&agrave; formative rivolte a bambini, ragazzi e adulti, laboratori teatrali, iniziative culturali e occasioni di confronto e condivisione. La sua vocazione &egrave; quella di essere molto pi&ugrave; di un luogo destinato alla rappresentazione: un presidio culturale capace di generare relazioni, valorizzare le energie creative locali e offrire nuove opportunit&agrave; di incontro tra artisti e cittadini. Attraverso il lavoro di ARCH&Egrave;, il Laboratorio delle Arti si propone di contribuire alla crescita culturale dei Campi Flegrei, riconoscendo nell&#39;arte e nello spettacolo dal vivo strumenti fondamentali di conoscenza, partecipazione e costruzione di una comunit&agrave;.&nbsp;",
+    "categories": [
+      {
+        "id": 10,
+        "name": "Assistere a uno spettacolo"
       }
     ]
   },
@@ -9360,6 +9416,20 @@
       {
         "id": 8,
         "name": "Visitare luoghi d'arte"
+      }
+    ]
+  },
+  {
+    "id": 122621,
+    "title": "AGRITURISMO TENUTA MONTE LA GUARDIA",
+    "lat": 42.0458615,
+    "lng": 12.1286555,
+    "url": "https://fondoambiente.it/luoghi/agriturismo-tenuta-monte-la-guardia",
+    "description": "Per iscritti FAI 10% di riduzione per i servizi offerti all'Agriturismo Tenuta Monte La Guardia a Castel Giuliano (RM)la riduzione si intende applicata sulle prenotazioni effettuate direttamente alla struttura DESCRIZIONE C&rsquo;&egrave; un luogo, a pochi chilometri da Roma, dove il tempo rallenta e la natura torna protagonista. Agriturismo Monte La Guardia &egrave; un autentico agriturismo a Bracciano, immerso in oltre 200 ettari di bosco, cascate e sentieri che raccontano storie antiche, tra etruschi, ferriere seicentesche e ponti dimenticati dal tempo. Qui non troverai resort, animazione o erba all&rsquo;inglese. Troverai invece il silenzio, il canto degli uccelli, i profumi della terra. La nostra &egrave; una vera azienda agricola a conduzione familiare, dove ogni ospite &egrave; accolto con semplicit&agrave; e sincerit&agrave;, come si fa tra amici. &nbsp;",
+    "categories": [
+      {
+        "id": 9,
+        "name": "Soggiornare e mangiare"
       }
     ]
   },
@@ -15698,6 +15768,20 @@
     ]
   },
   {
+    "id": 122650,
+    "title": "AGRI PAVIA",
+    "lat": 45.1850302,
+    "lng": 9.1532743,
+    "url": "https://fondoambiente.it/luoghi/agri-pavia",
+    "description": "Per gli Iscritti FAI riduzione del 10% per i prodotti di gastronomia d&#39;asporto o da consumare in loco AgriPavia ha sede nel cuore del centro storico pavese, in&nbsp;Via Omodeo 27.&nbsp; E&rsquo; una piccola bottega &ldquo;gourmand&rdquo;, una gastronomia dove &egrave; possibile assaporare i frutti del territorio trasformati in gustose pietanze e luogo conviviale dove promuovere la ricchezza enogastronomica pavese.&nbsp; Il tutto accomunato da uno stile semplice e amichevole, a tratti rustico, e dalla volont&agrave; di mettere in risalto prodotti e produttori locali, con un occhio di riguardo al&nbsp;rispetto del territorio e alla filosofia del kilometro zero, qualit&agrave; e stagionalit&agrave; delle produzioni. Che sia tramite un nostro o vostro evento, un corso, una giornata da personalizzare, un&nbsp;catering o semplicemente facendo la spesa, la pausa pranzo o un cesto regalo, AgriPavia promuove la cultura rurale pavese a clienti del posto e turisti. &nbsp;",
+    "categories": [
+      {
+        "id": 13,
+        "name": "Comprare prodotti tipici"
+      }
+    ]
+  },
+  {
     "id": 86405,
     "title": "COLONNARA ",
     "lat": 43.4523719,
@@ -15792,6 +15876,20 @@
       {
         "id": 13,
         "name": "Comprare prodotti tipici"
+      }
+    ]
+  },
+  {
+    "id": 122652,
+    "title": "AGRITURISMO IL CINEMA",
+    "lat": 45.1506103,
+    "lng": 8.6646454,
+    "url": "https://fondoambiente.it/luoghi/agriturismo-il-cinema",
+    "description": "Per iscritti FAI riduzione del 10%&nbsp; su pranzo o cena completi a prezzo fisso all&#39;Agriturismo il Cinema escluso il vino DESCRIZIONE L&rsquo;Agriturismo Il Cinema&nbsp;&egrave; una storia di famiglia che nasce nel&nbsp;1948&nbsp;dalla lungimiranza del nonno Luigi, un ciabattino che, vedendo la nascita e il diffondersi dei cinema in Italia, ebbe l&rsquo;intuizione e costru&igrave; il&nbsp;Cinema Marucchi&nbsp;con la moglie Giuseppina:&nbsp;pi&ugrave; di trent&rsquo;anni di attivit&agrave;&nbsp;tra cinema, teatro, avanspettacolo e balera e molti i volti noti che hanno vissuto e infiammato il palcoscenico del Cinema, come Mina, Celentano, Buscaglione, Fausto Leali e i Novelty, Gaber, Fenati, Angelini, Togliani, Villa e molti altri.&nbsp;L&rsquo;Agriturismo Il Cinema, all&rsquo;interno delle mura del cinema di famiglia, &egrave; sorto per intuizione del nipote Andrea Marucchi, per rendere onore a questo lascito cos&igrave; unico e straordinario, traghettato dal padre Franco Marucchi che nel mentre ha trasformato i campi di suo padre per la produzione di legname in campi risicoli, costituendo un&rsquo;azienda agricola con riseria interna e successivamente riqualificato la biglietteria del cinema nello spaccio aziendale.&nbsp;In pieno centro storico a Valle Lomellina, il locale racconta la propria storia attraverso la&nbsp;Mostra Permanente &ldquo;500 Originali Storie di Cinema, Pinacoteca di Manifesti, Galleria della Settima Arte e dei Pittori Cartellonisti, Officina d&rsquo;Epoca&rdquo;&nbsp;ed alcuni ricordi d&rsquo;epoca del Cinema che sono rimasti per l&rsquo;ammirazione dei nostri clienti.&nbsp;L&rsquo;offerta gastronomica della nostra cucina &egrave; un viaggio storico, culturale e gustativo attraverso la lavorazione dei prodotti della nostra azienda agricola e la scoperta dei sapori lomellini e quelli del vicinissimo basso Piemonte.&nbsp;&nbsp;Potrete pranzare e cenare sul palco originale, in platea, nel priv&egrave; e in giardino, quest&#39;ultimo ricavato dall&rsquo;ex magazzino del cinema lasciandovi trasportare in un&rsquo;epoca lontana e suggestiva ed acquistare i nostri prodotti presso lo spaccio aziendale continuando l&rsquo;esperienza di sapori anche a casa.&nbsp; &nbsp;",
+    "categories": [
+      {
+        "id": 9,
+        "name": "Soggiornare e mangiare"
       }
     ]
   },
@@ -20946,20 +21044,6 @@
     ]
   },
   {
-    "id": 118150,
-    "title": "GOLE DELL'ALCANTARA",
-    "lat": 45.4651302,
-    "lng": 9.2152712,
-    "url": "https://fondoambiente.it/luoghi/gole-dell-alcantara",
-    "description": "Per iscritti FAI riduzione del 10% per visitare le&nbsp;Gole dell&#39; Alcantara Parco Botanico e Geologico a Motta Camastra (ME) DESCRIZIONE Il Parco Botanico e Geologico delle Gole dell&#39;Alcantara &egrave; un luogo magico, dove la natura si mostra in tutta la sua forza e bellezza. Le imponenti gole, scolpite nel tempo dalle acque del fiume Alcantara, creano un paesaggio che toglie il fiato, tra le rocce nere e le acque cristalline. L&rsquo;atmosfera &egrave; unica, avvolta dal verde lussureggiante della vegetazione mediterranea. Camminare tra questi luoghi &egrave; un&#39;esperienza sensoriale intensa, che lascia un&#39;impressione indelebile di pace e meraviglia. &nbsp;",
-    "categories": [
-      {
-        "id": 11,
-        "name": "Stare a contatto con la natura"
-      }
-    ]
-  },
-  {
     "id": 16204,
     "title": "EREMO DI SANTA ROSALIA ALLA QUISQUINA",
     "lat": 37.62114591,
@@ -21818,6 +21902,20 @@
       {
         "id": 9,
         "name": "Soggiornare e mangiare"
+      }
+    ]
+  },
+  {
+    "id": 25643,
+    "title": "GOLE DELL'ALCANTARA",
+    "lat": 37.8948,
+    "lng": 15.1726,
+    "url": "https://fondoambiente.it/luoghi/gole-dell-alcantara-motta-camastra",
+    "description": "Per iscritti FAI riduzione del 10% per visitare le&nbsp;Gole dell&#39; Alcantara Parco Botanico e Geologico a Motta Camastra (ME) DESCRIZIONE Il Parco Botanico e Geologico delle Gole dell&#39;Alcantara &egrave; un luogo magico, dove la natura si mostra in tutta la sua forza e bellezza. Le imponenti gole, scolpite nel tempo dalle acque del fiume Alcantara, creano un paesaggio che toglie il fiato, tra le rocce nere e le acque cristalline. L&rsquo;atmosfera &egrave; unica, avvolta dal verde lussureggiante della vegetazione mediterranea. Camminare tra questi luoghi &egrave; un&#39;esperienza sensoriale intensa, che lascia un&#39;impressione indelebile di pace e meraviglia. &nbsp;",
+    "categories": [
+      {
+        "id": 11,
+        "name": "Stare a contatto con la natura"
       }
     ]
   },
