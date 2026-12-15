@@ -1,5 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import {
+  savingsByYear,
+  totalSavings,
   computeCategoryStats,
   computeSeasonStats,
   countVisitsByYear,
@@ -149,5 +151,25 @@ describe('recentVisits / visitedShare / yearsWithVisits', () => {
 
   it('lists years from the most recent', () => {
     expect(yearsWithVisits({ 2024: 1, 2026: 2, 2025: 1 })).toEqual([2026, 2025, 2024]);
+  });
+});
+
+describe('risparmio', () => {
+  const savingNow = new Date('2026-12-15T10:00:00.000Z');
+  const saved: VisitedPlace[] = [
+    { id: 1, visitDate: '2025-06-01T10:00:00.000Z', savedCents: 900 },
+    { id: 2, visitDate: '2026-06-01T10:00:00.000Z', savedCents: 1250 },
+    { id: 3, visitDate: '2026-07-01T10:00:00.000Z' },
+    { id: 4, visitDate: '', savedCents: 300 },
+  ];
+
+  it('somma gli importi annotati', () => {
+    expect(totalSavings(saved)).toBe(2450);
+    expect(totalSavings([])).toBe(0);
+  });
+
+  it('raggruppa per anno solare, con le visite senza data nell\'anno corrente', () => {
+    expect(savingsByYear(saved, savingNow)).toEqual({ 2025: 900, 2026: 1550 });
+    expect(savingsByYear([{ id: 3, visitDate: '2026-07-01T10:00:00.000Z' }], savingNow)).toEqual({});
   });
 });

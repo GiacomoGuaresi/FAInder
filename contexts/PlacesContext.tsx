@@ -33,6 +33,8 @@ interface PlacesContextType {
   listFor: (kind: ListKind) => FaiPoint[];
   toggleVisited: (id: number) => void;
   setVisitDate: (id: number, date: Date) => void;
+  /** Risparmio della visita in centesimi; `null` lo toglie. */
+  setVisitSaving: (id: number, cents: number | null) => void;
   toggleFavorite: (id: number) => void;
   toggleNotInterested: (id: number) => void;
 }
@@ -57,8 +59,10 @@ const loadUserState = async (): Promise<UserPlacesState> => {
     AsyncStorage.getItem(FAVORITES_STORAGE_KEY),
     AsyncStorage.getItem(NOT_INTERESTED_STORAGE_KEY),
   ]);
+  const visited = parseVisited(visitedStored);
   return {
-    visited: new Map(parseVisited(visitedStored).map(place => [place.id, place.visitDate])),
+    visited: new Map(visited.map(place => [place.id, place.visitDate])),
+    savings: new Map(visited.flatMap(place => (place.savedCents ? [[place.id, place.savedCents] as const] : []))),
     favorites: parseIdList(favoritesStored),
     notInterested: parseIdList(notInterestedStored),
   };
@@ -66,7 +70,7 @@ const loadUserState = async (): Promise<UserPlacesState> => {
 
 const persistUserState = async (state: UserPlacesState): Promise<void> => {
   await Promise.all([
-    AsyncStorage.setItem(VISITED_STORAGE_KEY, serializeVisited(state.visited.keys(), state.visited)),
+    AsyncStorage.setItem(VISITED_STORAGE_KEY, serializeVisited(state.visited.keys(), state.visited, state.savings)),
     AsyncStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(state.favorites))),
     AsyncStorage.setItem(NOT_INTERESTED_STORAGE_KEY, JSON.stringify(Array.from(state.notInterested))),
   ]);
@@ -134,8 +138,12 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const byId = useMemo(() => new Map(places.map(point => [point.id, point])), [places]);
   const counts = useMemo(() => listCounts(places, user), [places, user]);
   const visitedPlaces = useMemo(
-    () => Array.from(user.visited.entries()).map(([id, visitDate]) => ({ id, visitDate })),
-    [user.visited]
+    () =>
+      Array.from(user.visited.entries()).map(([id, visitDate]) => {
+        const savedCents = user.savings.get(id);
+        return savedCents ? { id, visitDate, savedCents } : { id, visitDate };
+      }),
+    [user.visited, user.savings]
   );
 
   const placeById = useCallback((id: number) => byId.get(id), [byId]);
@@ -144,6 +152,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
 
   const toggleVisited = useCallback((id: number) => dispatch({ type: 'toggleVisited', id, now: new Date() }), []);
   const setVisitDate = useCallback((id: number, date: Date) => dispatch({ type: 'setVisitDate', id, date }), []);
+  const setVisitSaving = useCallback((id: number, cents: number | null) => dispatch({ type: 'setVisitSaving', id, cents }), []);
   const toggleFavorite = useCallback((id: number) => dispatch({ type: 'toggleFavorite', id }), []);
   const toggleNotInterested = useCallback((id: number) => dispatch({ type: 'toggleNotInterested', id }), []);
 
@@ -161,10 +170,11 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
       listFor,
       toggleVisited,
       setVisitDate,
+      setVisitSaving,
       toggleFavorite,
       toggleNotInterested,
     }),
-    [places, hydrating, refreshing, availableCategories, user, visitedPlaces, counts, placeById, status, listFor, toggleVisited, setVisitDate, toggleFavorite, toggleNotInterested]
+    [places, hydrating, refreshing, availableCategories, user, visitedPlaces, counts, placeById, status, listFor, toggleVisited, setVisitDate, setVisitSaving, toggleFavorite, toggleNotInterested]
   );
 
   return <PlacesContext.Provider value={value}>{children}</PlacesContext.Provider>;

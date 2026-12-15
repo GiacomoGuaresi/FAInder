@@ -35,6 +35,23 @@ describe('userPlacesReducer', () => {
     expect(userPlacesReducer(visited, { type: 'setVisitDate', id: 1, date }).visited.get(1)).toBe(date.toISOString());
   });
 
+  it('annota il risparmio solo su un luogo visitato, e lo toglie con null o con la visita', () => {
+    const untouched = userPlacesReducer(emptyUserState(), { type: 'setVisitSaving', id: 1, cents: 1200 });
+    expect(untouched.savings.size).toBe(0);
+
+    const visited = userPlacesReducer(emptyUserState(), { type: 'toggleVisited', id: 1, now });
+    const saved = userPlacesReducer(visited, { type: 'setVisitSaving', id: 1, cents: 1200 });
+    expect(saved.savings.get(1)).toBe(1200);
+    expect(visited.savings.has(1)).toBe(false);
+
+    expect(userPlacesReducer(saved, { type: 'setVisitSaving', id: 1, cents: null }).savings.has(1)).toBe(false);
+    expect(userPlacesReducer(saved, { type: 'setVisitSaving', id: 1, cents: 0 }).savings.has(1)).toBe(false);
+
+    const removed = userPlacesReducer(saved, { type: 'toggleVisited', id: 1, now });
+    expect(removed.savings.has(1)).toBe(false);
+    expect(saved.savings.get(1)).toBe(1200);
+  });
+
   it('attiva e disattiva preferiti e non interessati senza mutare lo stato precedente', () => {
     const initial = emptyUserState();
     const fav = userPlacesReducer(initial, { type: 'toggleFavorite', id: 2 });
