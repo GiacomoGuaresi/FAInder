@@ -21,6 +21,39 @@ describe('isValidPoint', () => {
   });
 });
 
+describe('foto del luogo', () => {
+  const image = { url: 'https://fai/foto.jpg', source: 'fai', credit: ' Ph. Anna Bianchi ' };
+
+  it('conserva una foto valida, ripulita', () => {
+    expect(sanitizePoints([{ ...good, image }])).toEqual([
+      { ...good, image: { url: 'https://fai/foto.jpg', source: 'fai', credit: 'Ph. Anna Bianchi' } },
+    ]);
+    const wiki = { url: 'https://w/foto.jpg', source: 'wikimedia', page: 'https://commons/File:Foto.jpg', extra: 1 };
+    expect(sanitizePoints([{ ...good, image: wiki }])[0].image).toEqual({
+      url: 'https://w/foto.jpg',
+      source: 'wikimedia',
+      page: 'https://commons/File:Foto.jpg',
+    });
+  });
+
+  it('scarta una foto non valida senza scartare il luogo', () => {
+    const broken = [
+      { url: 'http://insicuro/foto.jpg', source: 'fai' },
+      { url: 'https://fai/foto.jpg', source: 'altro' },
+      { source: 'fai' },
+      'foto.jpg',
+      null,
+    ];
+    for (const value of broken) {
+      expect(sanitizePoints([{ ...good, image: value }])).toEqual([good]);
+    }
+    expect(sanitizePoints([{ ...good, image: { ...image, page: 'javascript:alert(1)', credit: '  ' } }])[0].image).toEqual({
+      url: 'https://fai/foto.jpg',
+      source: 'fai',
+    });
+  });
+});
+
 describe('fetchRemotePlaces', () => {
   it('restituisce i punti quando la risposta è valida', async () => {
     expect(await fetchRemotePlaces(fakeFetch([good]))).toEqual([good]);

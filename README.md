@@ -18,7 +18,7 @@ FAInder is an Android/iOS app for FAI members and anyone curious about Italian h
 ## What it does
 
 - **Map** of all places around you (native, clustered), with search by place name or address and filters by category.
-- **Place sheet** (bottom sheet) with the description, the visit date you can edit, a link to the official FAI page and directions in your maps app.
+- **Place sheet** (bottom sheet) with a photo of the place when one is available (from the FAI website, otherwise from Wikimedia Commons), the description, the visit date you can edit, a link to the official FAI page and directions in your maps app.
 - **Check-in**: mark a place as visited, favourite or not interesting; each state has its own marker colour and its own list.
 - **Membership card**: a shortcut in the side menu opens your FAI card in Google Wallet.
 - **Savings**: note how much the card saved you on each visit and see whether the membership has paid for itself before it expires.
@@ -50,7 +50,7 @@ More in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 - **App**: React Native with Expo (SDK 58) and Expo Router, in TypeScript.
 - **Map**: native MapLibre (`@maplibre/maplibre-react-native`) with OpenFreeMap vector tiles (OpenMapTiles + OpenStreetMap data); places are a clustered GeoJSON source drawn with the FAI mark in their status colour (visited, favourite…); a check-in only updates the source data and never moves the map. The camera is limited to Italy (islands included, minimum zoom 5). Address search uses Nominatim, restricted to Italy. No API keys.
 - **Storage**: AsyncStorage for visits, favourites and filters.
-- **Data**: a Python script reads two public FAI endpoints and writes `data/beni-fai.json`; a GitHub Action runs it every night and commits the file when it changes. The app downloads the file from this repository and falls back to the bundled copy when offline.
+- **Data**: a Python script reads two public FAI endpoints, looks up a freely licensed photo on Wikipedia for the places FAI has none for, and writes `data/beni-fai.json`; a GitHub Action runs it every night and commits the file when it changes. The app downloads the file from this repository and falls back to the bundled copy when offline.
 - **Tests**: the logic for filters, visits and statistics lives in `lib/` and is covered by Jest; the data script is covered by pytest. CI runs lint, type check and tests on every pull request.
 
 Details on the data in [docs/DATA.md](docs/DATA.md). The visual language (colours, type, components) is described in [docs/DESIGN.md](docs/DESIGN.md).

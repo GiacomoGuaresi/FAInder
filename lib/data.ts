@@ -1,5 +1,5 @@
 import { FAI_DATA_URL } from './constants';
-import { FaiPoint } from './types';
+import { FaiPoint, PlaceImage } from './types';
 
 type Fetch = typeof fetch;
 
@@ -18,7 +18,30 @@ export const isValidPoint = (value: unknown): value is FaiPoint => {
   );
 };
 
-export const sanitizePoints = (data: unknown): FaiPoint[] => (Array.isArray(data) ? data.filter(isValidPoint) : []);
+const isHttps = (value: unknown): value is string => typeof value === 'string' && value.startsWith('https://');
+
+/** La foto è facoltativa: se è malformata si scarta lei, non il luogo. */
+export const sanitizeImage = (value: unknown): PlaceImage | undefined => {
+  if (!value || typeof value !== 'object') return undefined;
+  const image = value as Record<string, unknown>;
+  if (!isHttps(image.url) || (image.source !== 'fai' && image.source !== 'wikimedia')) return undefined;
+  return {
+    url: image.url,
+    source: image.source,
+    ...(typeof image.credit === 'string' && image.credit.trim() ? { credit: image.credit.trim() } : {}),
+    ...(isHttps(image.page) ? { page: image.page } : {}),
+  };
+};
+
+export const sanitizePoints = (data: unknown): FaiPoint[] => {
+  if (!Array.isArray(data)) return [];
+  return data.filter(isValidPoint).map(point => {
+    if (point.image === undefined) return point;
+    const { image: rawImage, ...rest } = point;
+    const image = sanitizeImage(rawImage);
+    return image ? { ...rest, image } : rest;
+  });
+};
 
 /**
  * Scarica la copia aggiornata dei luoghi. Restituisce `null` se la rete o il

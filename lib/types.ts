@@ -6,6 +6,16 @@ export interface Category {
   name: string;
 }
 
+/** Fotografia di un luogo, risolta dallo script dei dati (sito FAI, altrimenti Wikimedia Commons). */
+export interface PlaceImage {
+  url: string;
+  /** Fotografo e, per Wikimedia, licenza: va mostrato accanto alla foto. */
+  credit?: string;
+  source: 'fai' | 'wikimedia';
+  /** Pagina del file su Wikimedia Commons, con autore e licenza completi. */
+  page?: string;
+}
+
 export interface FaiPoint {
   id: number;
   title: string;
@@ -14,6 +24,7 @@ export interface FaiPoint {
   url: string;
   description?: string;
   categories?: Category[];
+  image?: PlaceImage;
 }
 
 export interface VisitedPlace {

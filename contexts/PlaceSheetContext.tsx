@@ -1,7 +1,7 @@
 import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useRouter } from 'expo-router';
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { useWindowDimensions } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PlaceSheet } from '@/components/PlaceSheet';
@@ -87,6 +87,8 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
         backdropComponent={SheetBackdrop}
         backgroundStyle={sheetStyles.background}
         handleIndicatorStyle={sheetStyles.handle}
+        // La maniglia galleggia sul contenuto: la foto del luogo arriva fino al bordo alto
+        handleStyle={styles.handle}
         onDismiss={() => {
           isOpen.current = false;
           setCurrent(null);
@@ -99,6 +101,16 @@ export function PlaceSheetProvider({ children }: { children: ReactNode }) {
     </PlaceSheetContext.Provider>
   );
 }
+
+const styles = StyleSheet.create({
+  handle: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+  },
+});
 
 export function usePlaceSheet(): PlaceSheetContextType {
   const context = useContext(PlaceSheetContext);
