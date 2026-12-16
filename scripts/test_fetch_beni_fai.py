@@ -77,6 +77,7 @@ def test_main_merges_sources_and_prefers_fai_data(monkeypatch, tmp_path):
     monkeypatch.setattr(f.requests, "get", fake_get(pages))
     monkeypatch.setattr(f, "sleep", lambda _: None)
     monkeypatch.setattr(f, "OUT_FILE", out)
+    monkeypatch.setattr(f.wikimedia_images, "add_images", lambda places, cache_path: 0)
 
     f.main()
 
@@ -84,3 +85,45 @@ def test_main_merges_sources_and_prefers_fai_data(monkeypatch, tmp_path):
     assert set(by_id) == {1, 2}
     assert by_id[1]["categories"] == [{"id": 8, "name": "Arte"}]
     assert by_id[2]["categories"] == [{"id": None, "name": "Bene FAI"}]
+
+
+def media(**fields):
+    return {"id_tp_media": "F", "fl_online": 1, "mimetype": "image/jpeg",
+            "url": "https://fai-platform.imgix.net/media/foto.jpg", "author": "Anna Bianchi", "credit": "© FAI ", **fields}
+
+
+def test_pick_fai_image_takes_first_published_photo_with_credit():
+    place = {"media": [media(fl_online=0, url="https://x/offline.jpg"), media(id_tp_media="V", url="https://x/video.mp4"),
+                       media(), media(url="https://x/seconda.jpg")]}
+    assert f.pick_fai_image(place) == {
+        "url": "https://fai-platform.imgix.net/media/foto.jpg", "source": "fai", "credit": "Ph. Anna Bianchi © FAI"}
+
+
+def test_pick_fai_image_credit_variants_and_missing_media():
+    assert f.pick_fai_image({"media": [media(credit="Anna Bianchi")]})["credit"] == "Ph. Anna Bianchi"
+    assert f.pick_fai_image({"media": [media(author=None)]})["credit"] == "© FAI"
+    assert f.pick_fai_image({"media": [media(author="FAI")]})["credit"] == "© FAI"
+    assert "credit" not in f.pick_fai_image({"media": [media(author=None, credit=None)]})
+    assert f.pick_fai_image({"media": [media(url="http://insicuro/foto.jpg"), media(mimetype="application/pdf")]}) is None
+    assert f.pick_fai_image({"media": []}) is None
+    assert f.pick_fai_image({}) is None
+
+
+def test_main_keeps_fai_photo_and_writes_data_when_wikimedia_fails(monkeypatch, tmp_path):
+    with_photo = {**luogo(1, "Villa"), "media": [media()]}
+    pages = {f.BASE_URL_BENI: [[{"luogo": with_photo, "payoff": "Bene"}, {"luogo": luogo(2, "Castello")}]]}
+    out = tmp_path / "data" / "beni-fai.json"
+
+    def broken(places, cache_path):
+        raise RuntimeError("Wikimedia giù")
+
+    monkeypatch.setattr(f.requests, "get", fake_get(pages))
+    monkeypatch.setattr(f, "sleep", lambda _: None)
+    monkeypatch.setattr(f, "OUT_FILE", out)
+    monkeypatch.setattr(f.wikimedia_images, "add_images", broken)
+
+    f.main()
+
+    by_id = {item["id"]: item for item in json.loads(out.read_text(encoding="utf-8"))}
+    assert by_id[1]["image"]["source"] == "fai"
+    assert "image" not in by_id[2]

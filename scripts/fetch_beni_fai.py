@@ -7,6 +7,8 @@ from pathlib import Path
 from time import sleep
 from urllib3.exceptions import NotOpenSSLWarning
 
+import wikimedia_images
+
 # ─── silenzia warning inutili ─────────────────────
 warnings.filterwarnings("ignore", category=NotOpenSSLWarning)
 
@@ -21,6 +23,7 @@ log = logging.getLogger("FAI")
 BASE_URL_FAI = "https://platform.fondoambiente.it/api/luoghi/faixme"
 BASE_URL_BENI = "https://platform.fondoambiente.it/api/luoghi/beni"
 OUT_FILE = Path("data/beni-fai.json")
+WIKIMEDIA_CACHE_FILE = Path("data/wikimedia-images.json")
 PER_PAGE = 300
 
 
@@ -41,6 +44,27 @@ def clean_html(html_text):
     return text if text else None
 
 
+def pick_fai_image(luogo):
+    """Prima fotografia pubblicata del luogo, con il credito del fotografo, oppure None."""
+    for media in luogo.get("media") or []:
+        url = media.get("url") or ""
+        if media.get("id_tp_media") != "F" or not media.get("fl_online"):
+            continue
+        if not str(media.get("mimetype") or "").startswith("image/") or not url.startswith("https://"):
+            continue
+        author = (media.get("author") or "").strip()
+        credit = (media.get("credit") or "").strip()
+        image = {"url": url, "source": "fai"}
+        if author.upper() == "FAI":
+            image["credit"] = "© FAI"
+        elif author:
+            image["credit"] = f"Ph. {author} © FAI" if "FAI" in credit else f"Ph. {author}"
+        elif credit:
+            image["credit"] = credit
+        return image
+    return None
+
+
 def fetch_fai_data():
     """Fetch data from FAI API."""
     log.info("🚀 Avvio scraping FAI (solo luoghi)")
@@ -58,7 +82,7 @@ def fetch_fai_data():
                 "limit": PER_PAGE,
                 "page": page,
                 "slug": "null|NOT",
-                "with": "luogo,categorie",
+                "with": "luogo.media,categorie",
             },
             timeout=30,
         )
@@ -112,6 +136,9 @@ def fetch_fai_data():
                 "description": descrizione_pulita,
                 "categories": categorie,
             }
+            image = pick_fai_image(luogo)
+            if image:
+                luoghi[lid]["image"] = image
 
             log.info(f"📍 Aggiunto luogo FAI: {luogo['nome']}")
 
@@ -137,7 +164,7 @@ def fetch_beni_data():
             params={
                 "limit": PER_PAGE,
                 "page": page,
-                "with": "luogo",
+                "with": "luogo.media",
             },
             timeout=30,
         )
@@ -186,6 +213,9 @@ def fetch_beni_data():
                 "description": descrizione_pulita,
                 "categories": categorie,
             }
+            image = pick_fai_image(luogo)
+            if image:
+                beni[lid]["image"] = image
 
             log.info(f"📍 Aggiunto bene: {luogo['nome']}")
 
@@ -207,6 +237,13 @@ def main():
     
     results = list(all_luoghi.values())
 
+    # Foto di riserva per i luoghi che il FAI lascia senza immagine
+    con_foto_fai = sum(1 for luogo in results if luogo.get("image"))
+    try:
+        wikimedia_images.add_images(results, WIKIMEDIA_CACHE_FILE)
+    except Exception:
+        log.exception("⚠️  Ricerca foto Wikimedia fallita: si scrivono comunque i dati FAI")
+
     OUT_FILE.parent.mkdir(exist_ok=True)
     OUT_FILE.write_text(
         json.dumps(results, ensure_ascii=False, indent=2),
@@ -217,6 +254,7 @@ def main():
     log.info(f"📊 Offerte totali API FAI: {totale_fai}")
     log.info(f"📊 Offerte totali API Beni: {totale_beni}")
     log.info(f"📍 Luoghi unici salvati: {len(results)}")
+    log.info(f"🖼️  Con foto: {sum(1 for luogo in results if luogo.get('image'))} (di cui FAI: {con_foto_fai})")
     log.info(f"💾 File scritto: {OUT_FILE}")
     log.info("✅ FINE")
 

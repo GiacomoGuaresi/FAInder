@@ -80,6 +80,10 @@ export default function AboutScreen() {
           <AppText variant="caption" color={colors.muted}>
             Mappa: © OpenFreeMap, © OpenMapTiles, dati © OpenStreetMap contributors.
           </AppText>
+          <AppText variant="caption" color={colors.muted}>
+            Fotografie dei luoghi: dal sito del FAI oppure da Wikimedia Commons, con licenza libera. Autore e licenza sono scritti sotto ogni
+            foto; per quelle di Wikimedia un tocco sul credito apre la pagina del file.
+          </AppText>
         </View>
 
         <View style={styles.section}>

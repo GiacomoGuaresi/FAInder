@@ -26,7 +26,7 @@ jobs:
       - name: Fetch data
         run: |
           python scripts/fetch_beni_fai.py
-          git add -f data/beni-fai.json
+          git add -f data/beni-fai.json data/wikimedia-images.json
 
       - name: Check for changes
         id: verify-changed-files
@@ -48,6 +48,6 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add data/beni-fai.json
+          git add data/beni-fai.json data/wikimedia-images.json
           git commit -m "update beni FAI - $(date)"
           git push

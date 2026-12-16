@@ -18,7 +18,7 @@ FAInder è un'app Android/iOS per gli iscritti al FAI e per chi è curioso del p
 ## Cosa fa
 
 - **Mappa** dei luoghi intorno a te (nativa, con cluster), con ricerca per nome del luogo o indirizzo e filtri per categoria.
-- **Scheda del luogo** (bottom sheet) con la descrizione, la data della visita modificabile, il link alla pagina ufficiale FAI e le indicazioni nella tua app di mappe.
+- **Scheda del luogo** (bottom sheet) con una foto del luogo quando c'è (dal sito FAI, altrimenti da Wikimedia Commons), la descrizione, la data della visita modificabile, il link alla pagina ufficiale FAI e le indicazioni nella tua app di mappe.
 - **Check-in**: segna un luogo come visitato, preferito o non interessante; ogni stato ha il suo colore sulla mappa e il suo elenco.
 - **Tessera**: dal menu laterale apri al volo la tua tessera FAI in Google Wallet.
 - **Risparmio**: annota quanto ti ha fatto risparmiare la tessera a ogni visita e scopri se l'iscrizione si è ripagata prima della scadenza.
@@ -50,7 +50,7 @@ Il resto è in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (in inglese).
 - **App**: React Native con Expo (SDK 58) ed Expo Router, in TypeScript.
 - **Mappa**: MapLibre nativo (`@maplibre/maplibre-react-native`) con le tile vettoriali di OpenFreeMap (OpenMapTiles + dati OpenStreetMap); i luoghi sono una source GeoJSON con cluster, disegnati con il marchio FAI nel colore del loro stato (visitato, preferito…); un check-in aggiorna solo i dati della source e non sposta la mappa. La camera resta sull'Italia (isole comprese, zoom minimo 5). La ricerca degli indirizzi usa Nominatim, limitata all'Italia. Nessuna chiave API.
 - **Archiviazione**: AsyncStorage per visite, preferiti e filtri.
-- **Dati**: uno script Python legge due endpoint pubblici del FAI e scrive `data/beni-fai.json`; una GitHub Action lo esegue ogni notte e salva il file quando cambia. L'app scarica il file da questo repository e, senza rete, usa la copia inclusa.
+- **Dati**: uno script Python legge due endpoint pubblici del FAI, cerca su Wikipedia una foto con licenza libera per i luoghi che il FAI lascia senza, e scrive `data/beni-fai.json`; una GitHub Action lo esegue ogni notte e salva il file quando cambia. L'app scarica il file da questo repository e, senza rete, usa la copia inclusa.
 - **Test**: la logica di filtri, visite e statistiche sta in `lib/` ed è coperta da Jest; lo script dei dati da pytest. La CI esegue lint, controllo dei tipi e test a ogni pull request.
 
 I dettagli sui dati sono in [docs/DATA.md](docs/DATA.md) (in inglese). Il linguaggio visivo (colori, tipografia, componenti) è descritto in [docs/DESIGN.md](docs/DESIGN.md).
