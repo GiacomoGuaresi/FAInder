@@ -9,7 +9,7 @@ FAInder è un'app Android/iOS per gli iscritti al FAI e per chi è curioso del p
 
 <p align="center">
   <img src="docs/screenshots/map.jpg" alt="Mappa con i luoghi intorno a Bergamo" width="160"/>
-  <img src="docs/screenshots/detail.jpg" alt="Scheda di un luogo visitato, con il risparmio annotato" width="160"/>
+  <img src="docs/screenshots/detail.jpg" alt="Scheda di un luogo visitato, con la sua foto" width="160"/>
   <img src="docs/screenshots/visited.jpg" alt="Elenco dei luoghi visitati" width="160"/>
   <img src="docs/screenshots/card.jpg" alt="Pagina della tessera: risparmio rispetto al costo" width="160"/>
   <img src="docs/screenshots/stats.jpg" alt="Schermata delle statistiche con la sezione del risparmio" width="160"/>

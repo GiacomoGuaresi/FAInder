@@ -9,7 +9,7 @@ FAInder is an Android/iOS app for FAI members and anyone curious about Italian h
 
 <p align="center">
   <img src="docs/screenshots/map.jpg" alt="Map with the places around Bergamo" width="160"/>
-  <img src="docs/screenshots/detail.jpg" alt="Place sheet of a visited place, with the saving noted" width="160"/>
+  <img src="docs/screenshots/detail.jpg" alt="Place sheet of a visited place, with its photo" width="160"/>
   <img src="docs/screenshots/visited.jpg" alt="List of visited places" width="160"/>
   <img src="docs/screenshots/card.jpg" alt="Membership card page: savings against the cost of the card" width="160"/>
   <img src="docs/screenshots/stats.jpg" alt="Statistics screen with the savings section" width="160"/>
