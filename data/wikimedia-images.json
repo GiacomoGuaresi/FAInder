@@ -1179,11 +1179,6 @@
   "image": null,
   "title": "AGRITURISMO VILLA BELLARIA"
  },
- "105976": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "TENUTA BOCCHINERI"
- },
  "105978": {
   "checked": "2026-12-15",
   "image": null,
@@ -6104,6 +6099,11 @@
   "image": null,
   "title": "AGRITURISMO IL CINEMA"
  },
+ "122689": {
+  "checked": "2026-12-23",
+  "image": null,
+  "title": "TEATRO VERDE"
+ },
  "12572": {
   "checked": "2026-12-15",
   "image": {
@@ -6438,11 +6438,6 @@
   "checked": "2026-12-15",
   "image": null,
   "title": "PARCO REGIONALE DELLA MAREMMA"
- },
- "27650": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "PARCO TERMALE NEGOMBO"
  },
  "28340": {
   "checked": "2026-12-15",
@@ -9849,11 +9844,6 @@
   },
   "title": "TEATRO DELLA PERGOLA"
  },
- "87743": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "ASSOCIAZIONE CULTURALE TERRE VIVACI "
- },
  "87786": {
   "checked": "2026-12-15",
   "image": null,
@@ -10299,11 +10289,6 @@
   "image": null,
   "title": "CANTINA FOLLIE"
  },
- "91208": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "ASSOCIAZIONE CULTURALE INGRANAGGI"
- },
  "91211": {
   "checked": "2026-12-15",
   "image": null,
@@ -10683,11 +10668,6 @@
   "checked": "2026-12-15",
   "image": null,
   "title": "FONDAZIONE PISTOIESE PROMUSICA"
- },
- "98221": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "LOZZI EDITORI"
  },
  "98222": {
   "checked": "2026-12-15",
@@ -11099,10 +11079,30 @@
   "image": null,
   "title": "TEATRO LUIGI BON"
  },
+ "99846": {
+  "checked": "2026-12-23",
+  "image": null,
+  "title": "AUDITORIUM ALDO MORO"
+ },
  "99848": {
   "checked": "2026-12-15",
   "image": null,
   "title": "AUDITORIUM BIAGIO MARIN"
+ },
+ "99849": {
+  "checked": "2026-12-23",
+  "image": null,
+  "title": "TEATRO ODEON"
+ },
+ "99850": {
+  "checked": "2026-12-23",
+  "image": null,
+  "title": "AUDITORIUM COMUNALE"
+ },
+ "99851": {
+  "checked": "2026-12-23",
+  "image": null,
+  "title": "TEATRO GIUSEPPE VERDI"
  },
  "99905": {
   "checked": "2026-12-15",
