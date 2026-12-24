@@ -3684,11 +3684,6 @@
   "image": null,
   "title": "AGRITURISMO BARCHESSA"
  },
- "116165": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "HOTEL BEATRICE D'ESTE"
- },
  "116166": {
   "checked": "2026-12-15",
   "image": null,
@@ -4040,9 +4035,9 @@
   "title": "OTTICA FRESCURA"
  },
  "117258": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-24",
   "image": null,
-  "title": "NEGOZIO STRUMENTI MUSICALI"
+  "title": "NEGOZIO MEZZOFORTE"
  },
  "117267": {
   "checked": "2026-12-15",
@@ -4188,11 +4183,6 @@
   "checked": "2026-12-15",
   "image": null,
   "title": "STAMPERIA D'ARTE ALBICOCCO"
- },
- "117515": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "THE FOSCARINI HOTEL"
  },
  "117524": {
   "checked": "2026-12-15",
@@ -5174,11 +5164,6 @@
   "image": null,
   "title": "SANTUARIO NURAGICO DI SANTA VITTORIA"
  },
- "119847": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "NOTORIUS CINEMA - CURNO"
- },
  "119915": {
   "checked": "2026-12-15",
   "image": null,
@@ -5415,14 +5400,14 @@
   "title": "AMMÀRI - RACCONTI E CUCINA DI MARE"
  },
  "120606": {
-  "checked": "2026-12-15",
+  "checked": "2026-12-24",
   "image": {
    "credit": "Serviziocultura, CC BY-SA 3.0 · Wikimedia Commons",
    "page": "https://commons.wikimedia.org/wiki/File:MuseoTorcello.JPG",
    "source": "wikimedia",
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/MuseoTorcello.JPG/960px-MuseoTorcello.JPG"
   },
-  "title": "MUSEO DEL TORCELLO"
+  "title": "MUSEO DI TORCELLO"
  },
  "120616": {
   "checked": "2026-12-15",
@@ -6104,6 +6089,21 @@
   "image": null,
   "title": "TEATRO VERDE"
  },
+ "122703": {
+  "checked": "2026-12-24",
+  "image": null,
+  "title": "LIBRERIA MONDADORI"
+ },
+ "122705": {
+  "checked": "2026-12-24",
+  "image": null,
+  "title": "GLOBO LIBRI LIBRERIA"
+ },
+ "122710": {
+  "checked": "2026-12-24",
+  "image": null,
+  "title": "ASOLO MUSICA"
+ },
  "12572": {
   "checked": "2026-12-15",
   "image": {
@@ -6459,6 +6459,11 @@
   },
   "title": "ROCCA DI UMBERTIDE"
  },
+ "29863": {
+  "checked": "2026-12-24",
+  "image": null,
+  "title": "PALAZZO GUICCIOLI"
+ },
  "30016": {
   "checked": "2026-12-15",
   "image": {
@@ -6653,11 +6658,6 @@
    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Facciata_di_Villa_Carlotta.jpg/960px-Facciata_di_Villa_Carlotta.jpg"
   },
   "title": "VILLA CARLOTTA"
- },
- "40025": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "MUSEO DELL'OLIO (ANTICO FRANTOIO)"
  },
  "40026": {
   "checked": "2026-12-15",
@@ -7243,11 +7243,6 @@
   "checked": "2026-12-15",
   "image": null,
   "title": "TEATRO MANZONI -ING"
- },
- "40192": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "TEATRO CRT"
  },
  "40193": {
   "checked": "2026-12-15",
@@ -8824,11 +8819,6 @@
   },
   "title": "MUSEO CIVICO DI ROVERETO"
  },
- "80175": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "CASA FACILE"
- },
  "80183": {
   "checked": "2026-12-15",
   "image": null,
@@ -9993,11 +9983,6 @@
   "checked": "2026-12-15",
   "image": null,
   "title": "MUSEO HEMINGWAY - VILLA CA ERIZZO"
- },
- "88757": {
-  "checked": "2026-12-15",
-  "image": null,
-  "title": "PIANO DELLA CIVITA"
  },
  "88868": {
   "checked": "2026-12-15",
